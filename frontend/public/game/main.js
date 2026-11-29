@@ -70,7 +70,7 @@ function montarPartida(canvas) {
     senal: controlador.signal,
   };
   registrarEntrada(canvas, () => partida.estado, cola.encolar);
-  registrarControles(document, cola.encolar);
+  registrarControles(document, cola.encolar, controlador.signal);
   iniciarBucle(partida, () => {
     controlador.abort();
     vigilarPagina();

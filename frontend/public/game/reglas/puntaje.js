@@ -6,8 +6,6 @@
  * STUB PROVISIONAL (dueño: flujo de carrera e interfaz).
  * `revisarMeta` y `actualizarProgreso` ya funcionan para poder terminar la
  * carrera; se pueden conservar o reescribir.
- * Pendiente en `obtenerClasificacion`: ordenar primero a los que
- * terminaron (por tiempoFinalMs) y luego al resto (por progreso).
  */
 
 /**
@@ -43,12 +41,14 @@ export function actualizarProgreso(estado) {
 
 /**
  * Calcula la tabla de posiciones a partir del estado; no se guarda.
+ * Primero van los que llegaron a la meta, por menor tiempo final, y luego
+ * el resto, por mayor progreso.
  * @param {EstadoJuego} estado Estado de la partida.
  * @returns {FilaClasificacion[]} Filas ordenadas de la primera posición a la última.
  */
 export function obtenerClasificacion(estado) {
   return [...estado.jugadores]
-    .sort((primero, segundo) => segundo.progreso - primero.progreso)
+    .sort(compararPosiciones)
     .map((jugador, indice) => ({
       posicion: indice + 1,
       jugadorId: jugador.id,
@@ -57,4 +57,23 @@ export function obtenerClasificacion(estado) {
       progreso: jugador.progreso,
       tiempoFinalMs: jugador.tiempoFinalMs,
     }));
+}
+
+/**
+ * Criterio de orden de la clasificación.
+ * @param {import("../tipos.js").Jugador} primero Un jugador.
+ * @param {import("../tipos.js").Jugador} segundo Otro jugador.
+ * @returns {number} Negativo si `primero` va antes que `segundo`.
+ */
+function compararPosiciones(primero, segundo) {
+  if (primero.tiempoFinalMs !== null && segundo.tiempoFinalMs !== null) {
+    return primero.tiempoFinalMs - segundo.tiempoFinalMs;
+  }
+  if (primero.tiempoFinalMs !== null) {
+    return -1;
+  }
+  if (segundo.tiempoFinalMs !== null) {
+    return 1;
+  }
+  return segundo.progreso - primero.progreso;
 }
