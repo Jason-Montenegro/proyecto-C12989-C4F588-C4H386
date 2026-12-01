@@ -24,7 +24,7 @@
     "noEmit": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@/routes/*": ["./src/routes/*"],
+      "@/routes/*": ["./src/routes/*"]
     }
   },
   "include": ["**/*.ts"],

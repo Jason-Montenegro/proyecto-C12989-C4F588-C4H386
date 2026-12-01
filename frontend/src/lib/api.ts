@@ -1,7 +1,4 @@
-
-
-export const API_URL =
-  process.env.API_URL ?? "http://localhost:8082/api/v1";
+export const API_URL = process.env.API_URL ?? "http://localhost:8082/api/v1";
 
 export type SessionUser = {
   username: string;

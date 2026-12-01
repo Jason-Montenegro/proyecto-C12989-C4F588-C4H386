@@ -2,13 +2,13 @@ import express, {
   type NextFunction,
   type Request,
   type Response,
-} from 'express';
-import cors from 'cors';
-import cookieParser from 'cookie-parser';
-import AuthRouter from './routes/auth.routes.ts';
+} from "express";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import AuthRouter from "./routes/auth.routes.ts";
 
 if (!process.env.JWT_SECRET) {
-  console.error('JWT_SECRET is not set in .env file');
+  console.error("JWT_SECRET is not set in .env file");
   process.exit(1);
 }
 
@@ -28,10 +28,10 @@ app.use(cors(corsConfig));
 app.use(cookieParser());
 
 // routes
-app.use('/api/v1/auth', AuthRouter);
+app.use("/api/v1/auth", AuthRouter);
 
 app.use((req, res) => {
-  res.status(404).json({ error: 'unknown route' });
+  res.status(404).json({ error: "unknown route" });
 });
 
 // handler for errors thrown by middleware
@@ -45,7 +45,7 @@ app.use(
     const status = error.status ?? 500;
     if (status >= 500) console.error(error);
     res.status(status).json({
-      error: status < 500 ? 'Invalid request' : 'Internal server error',
+      error: status < 500 ? "Invalid request" : "Internal server error",
     });
   },
 );

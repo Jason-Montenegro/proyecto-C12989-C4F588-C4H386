@@ -65,7 +65,8 @@ const AuthService = {
     return toSessionUser(user);
   },
 
-  createToken: (user: SessionUser): string => SessionToken.create(user.username),
+  createToken: (user: SessionUser): string =>
+    SessionToken.create(user.username),
 
   getSession: async (token: string | undefined): Promise<SessionUser> => {
     const payload = token ? SessionToken.verify(token) : null;
