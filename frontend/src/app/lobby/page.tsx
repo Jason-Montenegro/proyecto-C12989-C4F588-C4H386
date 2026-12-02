@@ -8,6 +8,8 @@ import HeaderNav from "@/app/components/HeaderNav";
 import { useAuth } from "@/app/components/AuthProvider";
 import styles from "./lobby.module.css";
 
+const STATIC_ONLY = process.env.NEXT_PUBLIC_STATIC_ONLY === "true";
+
 export default function LobbyPage() {
   const { user } = useAuth();
   const router = useRouter();
@@ -34,7 +36,7 @@ export default function LobbyPage() {
             height={300}
             className={`imageFx ${styles.picture}`}
           />
-          <button type="button" disabled>
+          <button type="button" disabled={STATIC_ONLY}>
             Buscar
           </button>
         </section>
@@ -48,9 +50,9 @@ export default function LobbyPage() {
               id="codigo-partida"
               name="codigo-partida"
               required
-              disabled
+              disabled={STATIC_ONLY}
             />
-            <button type="button" disabled>
+            <button type="button" disabled={STATIC_ONLY}>
               Unirse
             </button>
           </form>
