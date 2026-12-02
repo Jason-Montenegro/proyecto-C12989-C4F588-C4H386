@@ -107,11 +107,21 @@ así la necesidad de implementar esta capa desde cero.
 
 ## Usage
 
+### Versiones del proyecto
+
+| Versión      | Cliente                                 | Servidor | Docker         |
+| ------------ | --------------------------------------- | -------- | -------------- |
+| Desarrollo   | `next dev`, se actualiza al guardar     | Express  | 2 contenedores |
+| Producción   | Archivos estáticos enviados por Express | Express  | 1 contenedor   |
+| GitHub Pages | Archivos estáticos enviados por GitHub  | No tiene | No se utiliza  |
+
+Los archivos estáticos se generan con `next build` en `frontend/out`.
+
 ### Requisitos de instalación
 
 - Docker
 
-### Instalación y ejecución
+### Instalación
 
 Clonar el repositorio
 
@@ -130,52 +140,142 @@ Crear los archivos de variables de entorno a partir de los ejemplos
 ```bash
 cp ".env example" .env
 cp backend/.env.example backend/.env
+cp backend/.env.production.example backend/.env.production
 ```
 
-Abrir `backend/.env` y asignar un valor secreto a `JWT_SECRET` y elegir
-`development` o `production` en `NODE_ENV`. En el `.env` de la raíz, elegir
-también el valor de `NODE_ENV`.
+`backend/.env` solo es necesario para desarrollo y `backend/.env.production`
+solo para producción.
 
-Iniciar los contenedores de Docker (cliente y servidor)
+### Variables de entorno
+
+`.env` (raíz)
+
+| Variable        | Descripción                                                  |
+| --------------- | ------------------------------------------------------------ |
+| `NODE_ENV`      | `development`                                                |
+| `FRONTEND_PORT` | Puerto del cliente en desarrollo                             |
+| `BACKEND_PORT`  | Puerto del servidor en desarrollo                            |
+| `API_URL`       | Dirección del servidor en desarrollo, usa `BACKEND_PORT`     |
+| `DEV_HOST`      | Opcional, IP del equipo para entrar desde otros dispositivos |
+| `PROD_PORT`     | Puerto de la versión de producción                           |
+
+`backend/.env` (desarrollo) y `backend/.env.production` (producción)
+
+| Variable          | Descripción                                                           |
+| ----------------- | --------------------------------------------------------------------- |
+| `NODE_ENV`        | `development` o `production`, según el archivo                        |
+| `PORT`            | Solo en desarrollo sin Docker. Docker usa los puertos de la raíz      |
+| `SESSION_SECRET`  | Secreto de las sesiones, se genera con `openssl rand -hex 32`         |
+| `CORS_ORIGINS`    | Direcciones de los clientes permitidos, separadas por coma            |
+| `COOKIE_SECURE`   | `false` con http, `true` con https                                    |
+| `COOKIE_SAMESITE` | `lax`, o `none` si el cliente y el servidor están en sitios distintos |
+
+Con los puertos de los ejemplos, `CORS_ORIGINS` es `http://localhost:3000` en
+desarrollo y `http://localhost:8080` en producción. Si se cambia un puerto, se
+debe actualizar también en `API_URL` y `CORS_ORIGINS`.
+
+### Versión de desarrollo
+
+Iniciar los contenedores (cliente y servidor)
 
 ```bash
 docker compose up --build -d
 ```
 
-Para acceder al cliente, abrir un navegador web y dirigirse a la siguiente URL:
+Con los puertos de los ejemplos:
 
-```bash
-http://localhost:8081
-```
-
-El servidor queda disponible en la siguiente URL:
-
-```bash
-http://localhost:8082/api/v1
-```
+- Cliente: `http://localhost:3000`
+- Servidor: `http://localhost:4000/api/v1`
 
 Los usuarios registrados se guardan en `backend/db/users.json`.
 
-Para detener los contenedores, presionar `Ctrl + C` y luego ejecutar:
-
-```bash
-docker compose down
-```
-
-Para borrar el contenedor y lo que hay dentro de él, ejecutar:
-
-```bash
-docker compose down -v
-```
-
-Para ver la salida de un contenedor en ejecución, ejecutar:
+Para ver la salida de un contenedor en ejecución, `httt-frontend` (cliente) o
+`httt-backend` (servidor):
 
 ```bash
 docker logs -f <nombre_del_contenedor>
 ```
 
-Los contenedores se llaman `httt-frontend` (cliente) y `httt-backend`
-(servidor).
+Para detener los contenedores:
+
+```bash
+docker compose down
+```
+
+Para borrar también sus volúmenes (dependencias y caché, no los usuarios):
+
+```bash
+docker compose down -v
+```
+
+Si se agregan dependencias, se deben instalar en el volumen del contenedor. Para
+el cliente, reemplazar `backend` por `frontend`:
+
+```bash
+docker compose exec backend npm install
+docker compose restart backend
+```
+
+#### Acceso desde otros dispositivos
+
+Los dispositivos deben estar en la misma red. Con `192.168.1.50` como IP de
+ejemplo del equipo:
+
+1. En `.env`, asignar `API_URL=http://192.168.1.50:4000/api/v1` y
+   `DEV_HOST=192.168.1.50`.
+2. En `backend/.env`, agregar `http://192.168.1.50:3000` a `CORS_ORIGINS`.
+3. Ejecutar `docker compose up -d --force-recreate`.
+4. Abrir `http://192.168.1.50:3000` en todos los dispositivos, incluido el
+   equipo. Con `localhost` no se conserva la sesión.
+
+### Versión de producción
+
+Express envía los archivos estáticos del cliente y responde la API desde una
+misma dirección.
+
+```bash
+docker compose -f docker-compose.prod.yaml up --build -d
+```
+
+Con el puerto del ejemplo, abrir `http://localhost:8080`. Desde otro dispositivo
+en la misma red, abrir `http://<IP del equipo>:8080`.
+
+Se debe ejecutar el mismo comando para aplicar cambios en el código o en las
+variables de entorno.
+
+Los usuarios se guardan en un volumen de Docker, separados de los de desarrollo.
+Las sesiones se guardan en memoria, por lo que se cierran al reiniciar el
+contenedor.
+
+Para ver la salida:
+
+```bash
+docker compose -f docker-compose.prod.yaml logs -f
+```
+
+Para detener el contenedor:
+
+```bash
+docker compose -f docker-compose.prod.yaml down
+```
+
+Agregar `-v` a este último comando **borra los usuarios registrados**.
+
+### Versión de GitHub Pages
+
+Se publica automáticamente al hacer push a `develop` o `main`, con el workflow
+`.github/workflows/deploy.yml`. Como GitHub Pages no puede ejecutar el servidor,
+se juega como invitado contra bots, sin cuentas.
+
+El workflow asigna `DEPLOY_TARGET=pages`, que agrega el nombre del repositorio a
+las rutas y activa el modo invitado. Para generar esta versión localmente se
+requiere Node.js:
+
+```bash
+cd frontend
+npm ci
+DEPLOY_TARGET=pages npm run build
+```
 
 ## Metodologia de desarrollo
 

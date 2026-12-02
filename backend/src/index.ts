@@ -72,6 +72,9 @@ app.use(morgan("common"));
 
 // routes
 app.use("/api/v1/auth", AuthRouter);
+// production only: serve the exported frontend
+const staticDir = process.env.STATIC_DIR;
+if (staticDir) app.use(express.static(staticDir));
 
 app.use((req, res) => {
   res.status(404).json({ error: "Unknown route" });

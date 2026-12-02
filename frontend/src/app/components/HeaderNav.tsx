@@ -53,7 +53,7 @@ function NavList({ className }: { className: string }) {
           </Link>
         </li>
       ))}
-      {user && (
+      {user && process.env.NEXT_PUBLIC_STATIC_ONLY !== "true" && (
         <li>
           <button
             type="button"

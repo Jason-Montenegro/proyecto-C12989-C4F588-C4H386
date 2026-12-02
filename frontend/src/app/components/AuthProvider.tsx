@@ -25,12 +25,18 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+// this allows to play the game in single player in the github pages export
+const STATIC_ONLY = process.env.NEXT_PUBLIC_STATIC_ONLY === "true";
+const GUEST: SessionUser = { username: "Invitado", email: "", role: "player" };
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<SessionUser | null>(
+    STATIC_ONLY ? GUEST : null,
+  );
+  const [loading, setLoading] = useState(!STATIC_ONLY);
 
   useEffect(() => {
+    if (STATIC_ONLY) return;
     authApi
       .session()
       .then(({ user }) => setUser(user))

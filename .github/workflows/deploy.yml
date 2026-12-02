@@ -40,6 +40,8 @@ jobs:
 
       - name: Export project
         working-directory: frontend
+        env:
+          DEPLOY_TARGET: pages
         run: npm run build
 
       - name: Upload artifact
