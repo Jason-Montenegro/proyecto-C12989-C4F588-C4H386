@@ -13,12 +13,14 @@ import { crearColaAcciones } from "./cliente/cola.js";
 import { registrarEntrada } from "./cliente/entrada.js";
 import { crearParticipantesLocales } from "./cliente/participantes.js";
 import { prepararCanvas } from "./cliente/render/vista.js";
+import { conectarSala } from "./cliente/sala.js";
 import { crearEstadoEjemplo } from "./dev/estadoEjemplo.js";
 import { crearEstadoInicial } from "./estado.js";
 import { CIRCUITO_1 } from "./mapas/circuito1.js";
 import { registrarControles } from "./ui/controles.js";
 import { crearHud } from "./ui/hud.js";
 
+/** @typedef {import("./cliente/bucle.js").Partida} Partida */
 /** @typedef {import("./tipos.js").EstadoJuego} EstadoJuego */
 
 /**
@@ -59,8 +61,11 @@ function montarSiHayPista() {
 function montarPartida(canvas) {
   const controlador = new AbortController();
   const cola = crearColaAcciones();
+  /** @type {Partida} */
   const partida = {
     estado: crearEstadoDePartida(canvas.dataset.jugador),
+    enSala: false,
+    eventosSala: [],
     canvas,
     contexto: prepararCanvas(canvas, controlador.signal),
     hud: crearHud(document),
@@ -69,6 +74,7 @@ function montarPartida(canvas) {
   };
   registrarEntrada(canvas, () => partida.estado, cola.encolar);
   registrarControles(document, cola.encolar, controlador.signal);
+  conectarSala(partida);
   iniciarBucle(partida, () => {
     controlador.abort();
     vigilarPagina();

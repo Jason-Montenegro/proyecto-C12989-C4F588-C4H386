@@ -283,3 +283,23 @@ export const ERRORES_SALA = Object.freeze({
   EN_CURSO: "gameAlreadyRunning",
   YA_DENTRO: "alreadyInside",
 });
+
+/** Nombre con el que el servidor registra las salas. */
+export const NOMBRE_SALA = "game";
+
+/**
+ * Eventos del navegador que comunican a React, dueño de la conexión, con el
+ * juego, que es un script aparte.
+ */
+export const EVENTOS_SALA = Object.freeze({
+  /** Del juego: pide la carrera actual, si la hay. */
+  PEDIR_CARRERA: "sala:pedirCarrera",
+  /** Del juego: el jugador local eligió un destino. */
+  MOVER: "sala:mover",
+  /** De la sala: carrera completa y quién es el jugador local. */
+  CARRERA: "sala:carrera",
+  /** De la sala: estado nuevo, sin el mapa. */
+  ESTADO: "sala:estado",
+  /** De la sala: lista de eventos del juego. */
+  EVENTOS: "sala:eventos",
+});

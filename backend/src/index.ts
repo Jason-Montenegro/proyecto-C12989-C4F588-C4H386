@@ -8,6 +8,7 @@ import morgan from "morgan";
 import AuthRouter from "./routes/auth.routes.ts";
 import http from "node:http";
 import { Server, WebSocketTransport } from "colyseus";
+import { NOMBRE_SALA } from "../../frontend/public/game/constantes.js";
 import { GameRoom } from "./rooms/GameRoom.ts";
 import { sessionMiddleware } from "./session.ts";
 
@@ -87,7 +88,7 @@ const gameServer = new Server({
   transport: new WebSocketTransport({ server }),
   greet: false,
 });
-gameServer.define("game", GameRoom);
+gameServer.define(NOMBRE_SALA, GameRoom);
 
 try {
   await gameServer.listen(port);

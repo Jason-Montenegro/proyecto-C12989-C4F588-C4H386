@@ -10,6 +10,7 @@
     "lint:css": "stylelint \"src/**/*.css\""
   },
   "dependencies": {
+    "@colyseus/sdk": "^0.18.10",
     "konva": "^10.11.0",
     "next": "^16.4.5",
     "react": "19.3.0",

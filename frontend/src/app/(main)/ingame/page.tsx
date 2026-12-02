@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Script from "next/script";
+import EnlaceSalir from "./EnlaceSalir";
 import PistaJuego from "./PistaJuego";
 import styles from "./ingame.module.css";
 
@@ -96,9 +96,7 @@ export default function InGamePage() {
       <nav aria-label="Opciones de partida" className={styles.options}>
         <ul>
           <li>
-            <Link href="/lobby" className="button buttonSecondary">
-              Abandonar partida
-            </Link>
+            <EnlaceSalir>Abandonar partida</EnlaceSalir>
           </li>
         </ul>
       </nav>
@@ -129,13 +127,7 @@ export default function InGamePage() {
             </button>
           </li>
           <li>
-            <Link
-              href="/lobby"
-              id="boton-abandonar"
-              className="button buttonSecondary"
-            >
-              Salir al lobby
-            </Link>
+            <EnlaceSalir id="boton-abandonar">Salir al lobby</EnlaceSalir>
           </li>
         </ul>
       </dialog>
