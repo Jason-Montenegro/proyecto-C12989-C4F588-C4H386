@@ -5,13 +5,11 @@ import express, {
 } from "express";
 import cors from "cors";
 import morgan from "morgan";
-import session from "express-session";
 import AuthRouter from "./routes/auth.routes.ts";
-import {
-  SESSION_COOKIE,
-  SESSION_DURATION_SECONDS,
-  cookieOptions,
-} from "./models/SessionToken.ts";
+import http from "node:http";
+import { Server, WebSocketTransport } from "colyseus";
+import { GameRoom } from "./rooms/GameRoom.ts";
+import { sessionMiddleware } from "./session.ts";
 
 const app = express();
 
@@ -55,19 +53,7 @@ const corsConfig = {
 
 // middleware
 app.use(cors(corsConfig));
-app.use(
-  session({
-    name: SESSION_COOKIE,
-    secret: process.env.SESSION_SECRET!,
-    resave: false,
-    saveUninitialized: false,
-    rolling: true,
-    cookie: {
-      ...cookieOptions(),
-      maxAge: SESSION_DURATION_SECONDS * 1000,
-    },
-  }),
-);
+app.use(sessionMiddleware);
 app.use(morgan("common"));
 
 // routes
@@ -96,10 +82,17 @@ app.use(
   },
 );
 
-app.listen(port, (error) => {
-  if (error) {
-    console.error(`Error starting the server: ${error}`);
-    process.exit(1);
-  }
-  console.log(`Server is running on port ${port}`);
+const server = http.createServer(app);
+const gameServer = new Server({
+  transport: new WebSocketTransport({ server }),
+  greet: false,
 });
+gameServer.define("game", GameRoom);
+
+try {
+  await gameServer.listen(port);
+  console.log(`Server is running on port ${port}`);
+} catch (error) {
+  console.error(`Error starting the server: ${error}`);
+  process.exit(1);
+}
