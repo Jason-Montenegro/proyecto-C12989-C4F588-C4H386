@@ -97,13 +97,13 @@ function useFakeGameRoom(): GameRoomState {
       setRoom((current) =>
         current
           ? {
-            ...current,
-            players: current.players.map((player) =>
-              player.id === current.localPlayerId
-                ? { ...player, isReady: true }
-                : player,
-            ),
-          }
+              ...current,
+              players: current.players.map((player) =>
+                player.id === current.localPlayerId
+                  ? { ...player, isReady: true }
+                  : player,
+              ),
+            }
           : null,
       );
     },
@@ -111,13 +111,13 @@ function useFakeGameRoom(): GameRoomState {
       setRoom((current) =>
         current
           ? {
-            ...current,
-            phase: FASES.ESPERANDO,
-            players: current.players.map((player) => ({
-              ...player,
-              isReady: false,
-            })),
-          }
+              ...current,
+              phase: FASES.ESPERANDO,
+              players: current.players.map((player) => ({
+                ...player,
+                isReady: false,
+              })),
+            }
           : null,
       );
     },
