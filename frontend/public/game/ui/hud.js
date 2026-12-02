@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars -- stub: los parámetros
    de renderizarHud son parte del contrato; quitar al implementarlo. */
 
+import { ERRORES, IDS_PAGINA } from "../constantes.js";
+
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
 
 /*
@@ -36,26 +38,27 @@
  * @returns {ElementosHud} Referencias a los elementos.
  */
 export function crearHud(documento) {
+  const ids = IDS_PAGINA;
   return {
-    jugador: buscar(documento, "hud-jugador", HTMLElement),
-    tiempo: buscar(documento, "hud-tiempo", HTMLElement),
-    muertes: buscar(documento, "hud-muertes", HTMLElement),
-    penalizacion: buscar(documento, "hud-penalizacion", HTMLElement),
-    efecto: buscar(documento, "hud-efecto", HTMLElement),
-    posicion: buscar(documento, "hud-posicion", HTMLElement),
-    progreso: buscar(documento, "hud-progreso", HTMLProgressElement),
+    jugador: buscar(documento, ids.HUD_JUGADOR, HTMLElement),
+    tiempo: buscar(documento, ids.HUD_TIEMPO, HTMLElement),
+    muertes: buscar(documento, ids.HUD_MUERTES, HTMLElement),
+    penalizacion: buscar(documento, ids.HUD_PENALIZACION, HTMLElement),
+    efecto: buscar(documento, ids.HUD_EFECTO, HTMLElement),
+    posicion: buscar(documento, ids.HUD_POSICION, HTMLElement),
+    progreso: buscar(documento, ids.HUD_PROGRESO, HTMLProgressElement),
     tablaPosiciones: buscar(
       documento,
-      "tabla-posiciones",
+      ids.TABLA_POSICIONES,
       HTMLTableSectionElement,
     ),
-    overlayInicio: buscar(documento, "overlay-inicio", HTMLElement),
-    overlayCuenta: buscar(documento, "overlay-cuenta", HTMLElement),
-    mensaje: buscar(documento, "mensaje-juego", HTMLElement),
-    dialogoFinal: buscar(documento, "dialogo-final", HTMLDialogElement),
-    finalGanador: buscar(documento, "final-ganador", HTMLElement),
-    finalTiempo: buscar(documento, "final-tiempo", HTMLElement),
-    tablaFinal: buscar(documento, "tabla-final", HTMLTableSectionElement),
+    overlayInicio: buscar(documento, ids.OVERLAY_INICIO, HTMLElement),
+    overlayCuenta: buscar(documento, ids.OVERLAY_CUENTA, HTMLElement),
+    mensaje: buscar(documento, ids.MENSAJE, HTMLElement),
+    dialogoFinal: buscar(documento, ids.DIALOGO_FINAL, HTMLDialogElement),
+    finalGanador: buscar(documento, ids.FINAL_GANADOR, HTMLElement),
+    finalTiempo: buscar(documento, ids.FINAL_TIEMPO, HTMLElement),
+    tablaFinal: buscar(documento, ids.TABLA_FINAL, HTMLTableSectionElement),
   };
 }
 
@@ -70,7 +73,7 @@ export function crearHud(documento) {
 function buscar(documento, id, tipo) {
   const elemento = documento.getElementById(id);
   if (!(elemento instanceof tipo)) {
-    throw new Error(`Falta el elemento #${id} en la página de juego.`);
+    throw new Error(ERRORES.FALTA_ELEMENTO(id));
   }
   return elemento;
 }

@@ -15,13 +15,21 @@
 
 /** @typedef {{x: number, y: number}} Vector2 */
 
-/** @typedef {"esperando"|"cuentaRegresiva"|"enCarrera"|"terminada"} Fase */
+/** @typedef {typeof import("./constantes.js")} Constantes */
 
-/** @typedef {"corriendo"|"muerto"|"terminado"} EstadoJugador */
+/**
+ * Cualquiera de los valores de un grupo de `constantes.js`.
+ * @template T
+ * @typedef {T[keyof T]} ValorDe
+ */
+
+/** @typedef {ValorDe<Constantes["FASES"]>} Fase */
+
+/** @typedef {ValorDe<Constantes["ESTADOS_JUGADOR"]>} EstadoJugador */
 
 /**
  * Tipos de obstáculo. `sierra` y `agujero` matan; el resto hace rebotar.
- * @typedef {"muro"|"caja"|"rebotador"|"sierra"|"agujero"} TipoObstaculo
+ * @typedef {ValorDe<Constantes["TIPOS_OBSTACULO"]>} TipoObstaculo
  */
 
 /**
@@ -29,7 +37,7 @@
  * `origen + amplitud * sin(2π * tiempoMs / periodoMs)` sobre el eje indicado.
  * Una amplitud negativa arranca hacia el lado contrario.
  * @typedef {object} MovimientoObstaculo
- * @property {"x"|"y"} eje
+ * @property {ValorDe<Constantes["EJES"]>} eje
  * @property {number} amplitud Desplazamiento máximo, en unidades del mundo.
  * @property {number} periodoMs Duración de una ida y vuelta completa.
  */
@@ -49,7 +57,7 @@
 /**
  * @typedef {object} Zona
  * @property {string} id
- * @property {"impulso"|"lento"} tipo
+ * @property {ValorDe<Constantes["TIPOS_ZONA"]>} tipo
  * @property {number} x Esquina inferior izquierda (mundo).
  * @property {number} y
  * @property {number} ancho
@@ -64,7 +72,9 @@
  * @property {Zona[]} zonas
  */
 
-/** @typedef {"jugador_azul"|"jugador_rojo"} SpriteJugador */
+/** @typedef {Constantes["SPRITES"]} Sprites */
+
+/** @typedef {Sprites["JUGADOR_AZUL"]|Sprites["JUGADOR_ROJO"]} SpriteJugador */
 
 /**
  * @typedef {object} Participante
@@ -92,6 +102,7 @@
  * @property {number} penalizacionMs
  * @property {number|null} tiempoFinalMs Tiempo + penalización al llegar a la meta.
  * @property {number} progreso De 0 a 1 (`y / metaY`).
+ * @property {boolean} [desconectado] No cuenta para terminar la carrera.
  */
 
 /**
@@ -113,28 +124,26 @@
  * @property {string|null} ganadorId
  */
 
+/** @typedef {Constantes["ACCIONES"]} Acciones */
+
 /**
- * @typedef {{tipo: "mover", jugadorId: string, destino: Vector2}
- *   | {tipo: "iniciar"}
- *   | {tipo: "reiniciar"}} Accion
+ * @typedef {{tipo: Acciones["MOVER"], jugadorId: string, destino: Vector2}
+ *   | {tipo: Acciones["INICIAR"]}
+ *   | {tipo: Acciones["REINICIAR"]}} Accion
  */
 
 /** @typedef {(accion: Accion) => void} Despachador */
 
-/**
- * @typedef {"colision"|"muerte"|"reaparicion"|"impulso"|"terrenoLento"
- *   |"meta"|"cuenta"|"inicio"|"victoria"|"accionInvalida"} TipoEvento
- */
+/** @typedef {ValorDe<Constantes["EVENTOS"]>} TipoEvento */
 
 /**
  * Por qué se rechazó una acción "mover".
- * @typedef {"jugadorInexistente"|"fueraDeFase"|"jugadorMuerto"|"yaTermino"
- *   |"fueraDePista"} MotivoAccionInvalida
+ * @typedef {ValorDe<Constantes["MOTIVOS_RECHAZO"]>} MotivoAccionInvalida
  */
 
 /**
  * @typedef {object} DatosEvento
- * @property {"obstaculo"|"borde"} [causa]
+ * @property {ValorDe<Constantes["CAUSAS_MUERTE"]>} [causa]
  * @property {number} [penalizacionMs] Penalización que sumó esta muerte.
  * @property {number} [segundos]
  * @property {MotivoAccionInvalida} [motivo]

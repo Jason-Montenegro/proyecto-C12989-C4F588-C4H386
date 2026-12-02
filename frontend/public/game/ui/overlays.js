@@ -1,3 +1,9 @@
+import {
+  ETIQUETAS_HTML,
+  FASES,
+  FORMATO_TIEMPO,
+  TEXTOS,
+} from "../constantes.js";
 import { obtenerClasificacion } from "../reglas/puntaje.js";
 
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
@@ -10,9 +16,6 @@ import { obtenerClasificacion } from "../reglas/puntaje.js";
  * Pendiente: overlay de la cuenta regresiva.
  */
 
-/** Texto para quien no llegó a la meta. */
-const SIN_TIEMPO = "No llegó a la meta";
-
 /**
  * Muestra u oculta los overlays según la fase. Solo lee el estado.
  * @param {ElementosHud} elementos Elementos de la interfaz.
@@ -20,7 +23,7 @@ const SIN_TIEMPO = "No llegó a la meta";
  * @returns {void}
  */
 export function renderizarOverlays(elementos, estado) {
-  elementos.overlayInicio.hidden = estado.fase !== "esperando";
+  elementos.overlayInicio.hidden = estado.fase !== FASES.ESPERANDO;
   actualizarDialogoFinal(elementos, estado);
 }
 
@@ -33,10 +36,10 @@ export function renderizarOverlays(elementos, estado) {
  */
 function actualizarDialogoFinal(elementos, estado) {
   const dialogo = elementos.dialogoFinal;
-  if (estado.fase === "terminada" && !dialogo.open) {
+  if (estado.fase === FASES.TERMINADA && !dialogo.open) {
     llenarDialogoFinal(elementos, estado);
     dialogo.showModal();
-  } else if (estado.fase !== "terminada" && dialogo.open) {
+  } else if (estado.fase !== FASES.TERMINADA && dialogo.open) {
     dialogo.close();
   }
 }
@@ -56,16 +59,16 @@ function llenarDialogoFinal(elementos, estado) {
   );
   elementos.finalGanador.textContent = ganador
     ? ganador.nombre
-    : "Nadie llegó a la meta";
+    : TEXTOS.SIN_GANADOR;
   elementos.finalTiempo.textContent = describirTiempo(
     local?.tiempoFinalMs ?? null,
   );
 
   const filas = obtenerClasificacion(estado).map((fila) => {
-    const tr = document.createElement("tr");
+    const tr = document.createElement(ETIQUETAS_HTML.FILA);
     [String(fila.posicion), fila.nombre, describirTiempo(fila.tiempoFinalMs)]
       .map((texto) => {
-        const td = document.createElement("td");
+        const td = document.createElement(ETIQUETAS_HTML.CELDA);
         td.textContent = texto;
         return td;
       })
@@ -81,7 +84,7 @@ function llenarDialogoFinal(elementos, estado) {
  * @returns {string} Texto para mostrar.
  */
 function describirTiempo(ms) {
-  return ms === null ? SIN_TIEMPO : formatearTiempo(ms);
+  return ms === null ? TEXTOS.SIN_TIEMPO : formatearTiempo(ms);
 }
 
 /**
@@ -94,7 +97,7 @@ export function formatearTiempo(ms) {
   const minutos = Math.floor(centesimas / 6000);
   const segundos = Math.floor((centesimas % 6000) / 100);
   const resto = centesimas % 100;
-  return `${dosDigitos(minutos)}:${dosDigitos(segundos)}.${dosDigitos(resto)}`;
+  return `${dosDigitos(minutos)}${FORMATO_TIEMPO.SEPARADOR_SEGUNDOS}${dosDigitos(segundos)}${FORMATO_TIEMPO.SEPARADOR_CENTESIMAS}${dosDigitos(resto)}`;
 }
 
 /**
@@ -102,5 +105,5 @@ export function formatearTiempo(ms) {
  * @returns {string} Número con dos dígitos.
  */
 function dosDigitos(numero) {
-  return String(numero).padStart(2, "0");
+  return String(numero).padStart(2, FORMATO_TIEMPO.RELLENO);
 }

@@ -1,4 +1,9 @@
-import { TIEMPO_LIMITE_MS } from "../constantes.js";
+import {
+  ESTADOS_JUGADOR,
+  EVENTOS,
+  FASES,
+  TIEMPO_LIMITE_MS,
+} from "../constantes.js";
 
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
 /** @typedef {import("../tipos.js").EventoJuego} EventoJuego */
@@ -8,12 +13,11 @@ import { TIEMPO_LIMITE_MS } from "../constantes.js";
  * Cubre lo mínimo para jugar una carrera completa:
  * - "iniciar" salta directo a "enCarrera", sin cuenta regresiva;
  * - el reloj de carrera avanza;
- * - la carrera termina cuando el jugador local cruza la meta o se cumple
- *   TIEMPO_LIMITE_MS, y entonces fija ganadorId y emite "victoria".
+ * - la carrera termina cuando todos los humanos conectados cruzan la meta o
+ *   se cumple TIEMPO_LIMITE_MS, y entonces fija ganadorId y emite "victoria".
  * Pendiente: cuenta regresiva con evento "cuenta" por segundo y evento
- * "inicio" al terminarla. Cuando se quiten los bots, la carrera debe
- * terminar cuando todos los participantes lleguen a la meta (o se acabe
- * el tiempo), no solo el jugador local.
+ * "inicio" al terminarla. Al quitar los bots, quitar también `esHumano` de
+ * `carreraTerminada`.
  */
 
 /**
@@ -23,11 +27,11 @@ import { TIEMPO_LIMITE_MS } from "../constantes.js";
  * @returns {EventoJuego[]} Eventos del arranque.
  */
 export function iniciarCarrera(estado) {
-  if (estado.fase !== "esperando") {
+  if (estado.fase !== FASES.ESPERANDO) {
     return [];
   }
-  estado.fase = "enCarrera";
-  return [{ tipo: "inicio" }];
+  estado.fase = FASES.EN_CARRERA;
+  return [{ tipo: EVENTOS.INICIO }];
 }
 
 /**
@@ -38,7 +42,7 @@ export function iniciarCarrera(estado) {
  * @returns {EventoJuego[]} Eventos de fase ("cuenta", "inicio", "victoria").
  */
 export function actualizarFases(estado, dtMs) {
-  if (estado.fase !== "enCarrera") {
+  if (estado.fase !== FASES.EN_CARRERA) {
     return [];
   }
   estado.tiempoMs += dtMs;
@@ -46,16 +50,20 @@ export function actualizarFases(estado, dtMs) {
 }
 
 /**
- * Indica si la carrera ya terminó: el jugador local cruzó la meta o se
- * acabó el tiempo.
+ * Indica si la carrera ya terminó: todos los humanos conectados cruzaron la
+ * meta o se acabó el tiempo. Los bots no cuentan, porque nunca llegan.
  * @param {EstadoJuego} estado Estado de la partida.
  * @returns {boolean} `true` si hay que cerrar la carrera.
  */
 function carreraTerminada(estado) {
-  const local = estado.jugadores.find(
-    (jugador) => jugador.id === estado.jugadorLocalId,
+  const activos = estado.jugadores.filter(
+    (jugador) => jugador.esHumano && !jugador.desconectado,
   );
-  return local?.estado === "terminado" || estado.tiempoMs >= TIEMPO_LIMITE_MS;
+  // si todos perdieron la conexión a la vez, se espera a que alguien vuelva
+  const llegaron =
+    activos.length > 0 &&
+    activos.every((jugador) => jugador.estado === ESTADOS_JUGADOR.TERMINADO);
+  return llegaron || estado.tiempoMs >= TIEMPO_LIMITE_MS;
 }
 
 /**
@@ -65,7 +73,7 @@ function carreraTerminada(estado) {
  * @returns {EventoJuego[]} Evento "victoria", con el ganador si lo hay.
  */
 function terminarCarrera(estado) {
-  estado.fase = "terminada";
+  estado.fase = FASES.TERMINADA;
   const ganador = estado.jugadores
     .filter((jugador) => jugador.tiempoFinalMs !== null)
     .reduce(
@@ -75,6 +83,6 @@ function terminarCarrera(estado) {
     );
   estado.ganadorId = ganador ? ganador.id : null;
   return ganador
-    ? [{ tipo: "victoria", jugadorId: ganador.id }]
-    : [{ tipo: "victoria" }];
+    ? [{ tipo: EVENTOS.VICTORIA, jugadorId: ganador.id }]
+    : [{ tipo: EVENTOS.VICTORIA }];
 }

@@ -1,4 +1,5 @@
 import { crearParticipantesLocales } from "../cliente/participantes.js";
+import { CAUSAS_MUERTE, ESTADOS_JUGADOR, FASES } from "../constantes.js";
 import { crearEstadoInicial } from "../estado.js";
 import { CIRCUITO_1 } from "../mapas/circuito1.js";
 import { calcularPenalizacion } from "../reglas/muerte.js";
@@ -14,7 +15,7 @@ import { actualizarProgreso } from "../reglas/puntaje.js";
  */
 export function crearEstadoEjemplo() {
   const estado = crearEstadoInicial(CIRCUITO_1, crearParticipantesLocales());
-  estado.fase = "enCarrera";
+  estado.fase = FASES.EN_CARRERA;
   estado.tiempoMs = 42350;
   estado.camara.y = 1124;
   ubicarJugadoresDeEjemplo(estado.jugadores);
@@ -40,10 +41,10 @@ function ubicarJugadoresDeEjemplo([local, lento, muerto, adelantado]) {
   });
   Object.assign(lento, { x: 300, y: 1200, enTerrenoLento: true });
   Object.assign(muerto, {
-    estado: "muerto",
+    estado: ESTADOS_JUGADOR.MUERTO,
     reaparicionMs: 600,
     muertes: 1,
-    penalizacionMs: calcularPenalizacion(0, "borde"),
+    penalizacionMs: calcularPenalizacion(0, CAUSAS_MUERTE.BORDE),
   });
   Object.assign(adelantado, {
     x: 120,
@@ -51,6 +52,7 @@ function ubicarJugadoresDeEjemplo([local, lento, muerto, adelantado]) {
     muertes: 2,
     aturdidoMs: 1200,
     penalizacionMs:
-      calcularPenalizacion(0, "obstaculo") + calcularPenalizacion(1, "borde"),
+      calcularPenalizacion(0, CAUSAS_MUERTE.OBSTACULO) +
+      calcularPenalizacion(1, CAUSAS_MUERTE.BORDE),
   });
 }

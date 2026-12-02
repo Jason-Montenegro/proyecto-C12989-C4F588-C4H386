@@ -1,10 +1,8 @@
-import { RADIO_JUGADOR } from "../../constantes.js";
+import { COLORES, RADIO_JUGADOR } from "../../constantes.js";
 import { dibujarSprite } from "./sprites.js";
 
 /** @typedef {import("../../tipos.js").Jugador} Jugador */
 /** @typedef {import("../../tipos.js").Vector2} Vector2 */
-
-const COLOR_RESPALDO_AVATAR = "#4f8cff";
 
 /**
  * Dibuja el sprite del jugador centrado en un punto del canvas.
@@ -21,5 +19,5 @@ export function dibujarAvatar(contexto, jugador, centro) {
     ancho: lado,
     alto: lado,
   };
-  dibujarSprite(contexto, jugador.sprite, rect, COLOR_RESPALDO_AVATAR);
+  dibujarSprite(contexto, jugador.sprite, rect, COLORES.AVATAR);
 }

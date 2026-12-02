@@ -2,6 +2,9 @@ import {
   ALTO_VISTA,
   ANCHO_MUNDO,
   CUENTA_REGRESIVA_MS,
+  ERRORES,
+  ESTADOS_JUGADOR,
+  FASES,
   VELOCIDAD_CAMARA,
 } from "./constantes.js";
 
@@ -22,7 +25,7 @@ const MARGEN_INFERIOR_SALIDA = 0.12;
  */
 export function crearEstadoInicial(mapa, participantes) {
   return {
-    fase: "esperando",
+    fase: FASES.ESPERANDO,
     tiempoMs: 0,
     cuentaMs: CUENTA_REGRESIVA_MS,
     camara: {
@@ -51,7 +54,7 @@ function crearJugador(participante, indice, total) {
     x: calcularCarrilSalida(indice, total),
     y: 0,
     destino: null,
-    estado: "corriendo",
+    estado: ESTADOS_JUGADOR.CORRIENDO,
     reaparicionMs: 0,
     impulsoMs: 0,
     aturdidoMs: 0,
@@ -82,7 +85,7 @@ function calcularCarrilSalida(indice, total) {
 function buscarJugadorLocal(participantes) {
   const humano = participantes.find((participante) => participante.esHumano);
   if (!humano) {
-    throw new Error("La partida necesita al menos un jugador humano.");
+    throw new Error(ERRORES.SIN_HUMANOS);
   }
   return humano.id;
 }

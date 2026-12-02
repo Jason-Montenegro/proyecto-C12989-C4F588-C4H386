@@ -1,9 +1,15 @@
+import { CANVAS, EXTENSION_SPRITES, RUTA_SPRITES } from "../../constantes.js";
+
 /** @typedef {import("../coordenadas.js").RectPantalla} RectPantalla */
+/** @typedef {import("../../tipos.js").Sprites} Sprites */
+/**
+ * @template T
+ * @typedef {import("../../tipos.js").ValorDe<T>} ValorDe
+ */
 
 /**
  * Nombres de las imágenes de `public/assets/` (sin la extensión).
- * @typedef {"agujero"|"caja"|"impulso"|"jugador_azul"|"jugador_rojo"|"meta"
- *   |"muro"|"rebotador"|"sierra"|"terreno_lento"} NombreSprite
+ * @typedef {ValorDe<Sprites>} NombreSprite
  */
 
 /** @type {Map<NombreSprite, HTMLImageElement>} */
@@ -22,7 +28,10 @@ export function obtenerSprite(nombre) {
     return guardada;
   }
   const imagen = new Image();
-  imagen.src = new URL(`../../../assets/${nombre}.png`, import.meta.url).href;
+  imagen.src = new URL(
+    `${RUTA_SPRITES}${nombre}${EXTENSION_SPRITES}`,
+    import.meta.url,
+  ).href;
   imagenes.set(nombre, imagen);
   return imagen;
 }
@@ -66,7 +75,7 @@ export function dibujarSprite(contexto, nombre, rect, respaldo) {
 export function dibujarMosaico(contexto, nombre, rect, escala, respaldo) {
   const imagen = obtenerSprite(nombre);
   const patron = estaLista(imagen)
-    ? contexto.createPattern(imagen, "repeat")
+    ? contexto.createPattern(imagen, CANVAS.REPETIR)
     : null;
   patron?.setTransform(new DOMMatrix().translate(rect.x, rect.y).scale(escala));
   contexto.fillStyle = patron ?? respaldo;

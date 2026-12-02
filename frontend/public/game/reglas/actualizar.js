@@ -1,3 +1,4 @@
+import { ESTADOS_JUGADOR, FASES } from "../constantes.js";
 import { avanzarCamara, revisarBordeInferior } from "./camara.js";
 import { resolverColisiones } from "./colisiones.js";
 import { actualizarEfectos } from "./efectos.js";
@@ -24,7 +25,7 @@ import { actualizarProgreso, revisarMeta } from "./puntaje.js";
  */
 export function actualizarEstado(estado, dtMs) {
   const eventos = actualizarFases(estado, dtMs);
-  if (estado.fase !== "enCarrera") {
+  if (estado.fase !== FASES.EN_CARRERA) {
     return eventos;
   }
   moverObstaculos(estado.mapa.obstaculos, estado.tiempoMs);
@@ -45,10 +46,10 @@ export function actualizarEstado(estado, dtMs) {
  * @returns {EventoJuego[]} Eventos del jugador.
  */
 function simularJugador(estado, jugador, dtMs) {
-  if (jugador.estado === "muerto") {
+  if (jugador.estado === ESTADOS_JUGADOR.MUERTO) {
     return avanzarReaparicion(estado, jugador, dtMs);
   }
-  if (jugador.estado !== "corriendo") {
+  if (jugador.estado !== ESTADOS_JUGADOR.CORRIENDO) {
     return [];
   }
   const desplazamiento = moverJugador(jugador, dtMs);

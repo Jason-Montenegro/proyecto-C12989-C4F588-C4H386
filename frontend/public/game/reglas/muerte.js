@@ -2,11 +2,15 @@ import {
   ALTO_VISTA,
   ANCHO_MUNDO,
   ATURDIMIENTO_MS,
+  CAUSAS_MUERTE,
+  ESTADOS_JUGADOR,
+  EVENTOS,
   INCREMENTO_PENALIZACION,
   PENALIZACION_BORDE_MS,
   PENALIZACION_OBSTACULO_MS,
   RADIO_JUGADOR,
   REAPARICION_MS,
+  TIPOS_OBSTACULO,
 } from "../constantes.js";
 import { centroDe, circuloTocaRectangulo, distancia } from "./geometria.js";
 
@@ -32,13 +36,13 @@ const ALCANCE_MORTAL = 0.8;
  * @returns {EventoJuego[]} Evento "muerte" con causa "obstaculo".
  */
 export function revisarObstaculosMortales(estado, jugador) {
-  if (jugador.estado !== "corriendo") {
+  if (jugador.estado !== ESTADOS_JUGADOR.CORRIENDO) {
     return [];
   }
   const mortal = estado.mapa.obstaculos.find((obstaculo) =>
     tocaObstaculoMortal(jugador, obstaculo),
   );
-  return mortal ? [matarJugador(jugador, "obstaculo")] : [];
+  return mortal ? [matarJugador(jugador, CAUSAS_MUERTE.OBSTACULO)] : [];
 }
 
 /**
@@ -51,10 +55,10 @@ export function revisarObstaculosMortales(estado, jugador) {
 function tocaObstaculoMortal(jugador, obstaculo) {
   const radio = (obstaculo.ancho / 2) * ALCANCE_MORTAL;
   const separacion = distancia(jugador, centroDe(obstaculo));
-  if (obstaculo.tipo === "sierra") {
+  if (obstaculo.tipo === TIPOS_OBSTACULO.SIERRA) {
     return separacion < radio + RADIO_JUGADOR;
   }
-  return obstaculo.tipo === "agujero" && separacion < radio;
+  return obstaculo.tipo === TIPOS_OBSTACULO.AGUJERO && separacion < radio;
 }
 
 /**
@@ -62,13 +66,13 @@ function tocaObstaculoMortal(jugador, obstaculo) {
  * suma a su tiempo la penalización que corresponde a esta muerte.
  * La usan los obstáculos mortales y el borde inferior de la cámara.
  * @param {Jugador} jugador Jugador que muere (se modifica).
- * @param {"obstaculo"|"borde"} causa Qué lo mató.
+ * @param {import("../tipos.js").ValorDe<typeof CAUSAS_MUERTE>} causa Qué lo mató.
  * @returns {EventoJuego} Evento "muerte" con la causa y la penalización.
  */
 export function matarJugador(jugador, causa) {
   const penalizacionMs = calcularPenalizacion(jugador.muertes, causa);
   Object.assign(jugador, {
-    estado: "muerto",
+    estado: ESTADOS_JUGADOR.MUERTO,
     reaparicionMs: REAPARICION_MS,
     muertes: jugador.muertes + 1,
     penalizacionMs: jugador.penalizacionMs + penalizacionMs,
@@ -78,7 +82,7 @@ export function matarJugador(jugador, causa) {
     enTerrenoLento: false,
   });
   return {
-    tipo: "muerte",
+    tipo: EVENTOS.MUERTE,
     jugadorId: jugador.id,
     datos: { causa, penalizacionMs },
   };
@@ -88,12 +92,14 @@ export function matarJugador(jugador, causa) {
  * Penalización de una muerte: crece con cada muerte anterior, así morir
  * seguido sale cada vez más caro.
  * @param {number} muertesPrevias Muertes que el jugador ya tenía.
- * @param {"obstaculo"|"borde"} causa Qué lo mató.
+ * @param {import("../tipos.js").ValorDe<typeof CAUSAS_MUERTE>} causa Qué lo mató.
  * @returns {number} Milisegundos que se suman a su tiempo final.
  */
 export function calcularPenalizacion(muertesPrevias, causa) {
   const base =
-    causa === "borde" ? PENALIZACION_BORDE_MS : PENALIZACION_OBSTACULO_MS;
+    causa === CAUSAS_MUERTE.BORDE
+      ? PENALIZACION_BORDE_MS
+      : PENALIZACION_OBSTACULO_MS;
   return base * (1 + muertesPrevias * INCREMENTO_PENALIZACION);
 }
 
@@ -111,11 +117,11 @@ export function avanzarReaparicion(estado, jugador, dtMs) {
     return [];
   }
   Object.assign(jugador, {
-    estado: "corriendo",
+    estado: ESTADOS_JUGADOR.CORRIENDO,
     aturdidoMs: ATURDIMIENTO_MS,
     ...buscarPuntoDeReaparicion(estado, jugador),
   });
-  return [{ tipo: "reaparicion", jugadorId: jugador.id }];
+  return [{ tipo: EVENTOS.REAPARICION, jugadorId: jugador.id }];
 }
 
 /**
@@ -161,7 +167,7 @@ function estaLibre(estado, jugador, punto) {
   const ocupadoPorJugador = estado.jugadores.some(
     (otro) =>
       otro !== jugador &&
-      otro.estado === "corriendo" &&
+      otro.estado === ESTADOS_JUGADOR.CORRIENDO &&
       distancia(otro, punto) < RADIO_JUGADOR * 2,
   );
   const ocupadoPorObstaculo = estado.mapa.obstaculos.some((obstaculo) =>

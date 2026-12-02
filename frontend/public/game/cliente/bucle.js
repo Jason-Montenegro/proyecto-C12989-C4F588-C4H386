@@ -1,4 +1,9 @@
-import { MAX_DT_MS } from "../constantes.js";
+import {
+  EVENTOS_DOM,
+  FASES,
+  MAX_DT_MS,
+  PESTANA_VISIBLE,
+} from "../constantes.js";
 import { aplicarAccion } from "../reglas/acciones.js";
 import { actualizarEstado } from "../reglas/actualizar.js";
 import { decidirBots } from "../reglas/bots.js";
@@ -69,10 +74,10 @@ export function iniciarBucle(partida, alTerminar) {
  */
 function pausarAlOcultar(reloj, cuadro, senal) {
   document.addEventListener(
-    "visibilitychange",
+    EVENTOS_DOM.VISIBILIDAD,
     () => {
       cancelAnimationFrame(reloj.solicitud);
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === PESTANA_VISIBLE) {
         reloj.anterior = performance.now();
         reloj.solicitud = requestAnimationFrame(cuadro);
       }
@@ -116,5 +121,5 @@ function aplicarAcciones(estado, acciones) {
  * @returns {Accion[]} Acciones de los bots.
  */
 function obtenerAccionesBots(estado) {
-  return estado.fase === "enCarrera" ? decidirBots(estado) : [];
+  return estado.fase === FASES.EN_CARRERA ? decidirBots(estado) : [];
 }

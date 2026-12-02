@@ -1,4 +1,10 @@
-import { ANCHO_MUNDO } from "../../constantes.js";
+import {
+  ANCHO_MUNDO,
+  COLORES,
+  SPRITES,
+  TIPOS_OBSTACULO,
+  TIPOS_ZONA,
+} from "../../constantes.js";
 import { estaEnVista, rectAPantalla } from "../coordenadas.js";
 import { dibujarMosaico, dibujarSprite } from "./sprites.js";
 
@@ -13,9 +19,6 @@ const LADO_IMAGEN_META = 128;
 const ALTO_IMAGEN_MURO = 128;
 const ALTO_LINEA_SALIDA = 8;
 const VUELTAS_SIERRA_POR_SEGUNDO = 1.5;
-const COLOR_CAJA = "#b07a3c";
-const COLOR_AGUJERO = "#05050d";
-const COLOR_LENTO = "#6b4a2b";
 
 /**
  * Dibuja la salida, la meta, las zonas y los obstáculos visibles.
@@ -68,7 +71,7 @@ function dibujarMeta(contexto, metaY, camara, paleta) {
   const escala = ALTO_META / LADO_IMAGEN_META;
   dibujarMosaico(
     contexto,
-    "meta",
+    SPRITES.META,
     rectAPantalla(franja, camara),
     escala,
     paleta.texto,
@@ -85,11 +88,11 @@ function dibujarMeta(contexto, metaY, camara, paleta) {
  */
 function dibujarZona(contexto, zona, camara, paleta) {
   const rect = rectAPantalla(zona, camara);
-  if (zona.tipo === "impulso") {
-    dibujarSprite(contexto, "impulso", rect, paleta.primario);
+  if (zona.tipo === TIPOS_ZONA.IMPULSO) {
+    dibujarSprite(contexto, SPRITES.IMPULSO, rect, paleta.primario);
     return;
   }
-  dibujarMosaico(contexto, "terreno_lento", rect, 1, COLOR_LENTO);
+  dibujarMosaico(contexto, SPRITES.TERRENO_LENTO, rect, 1, COLORES.LENTO);
 }
 
 /**
@@ -103,26 +106,26 @@ function dibujarZona(contexto, zona, camara, paleta) {
 function dibujarObstaculo(contexto, obstaculo, estado, paleta) {
   const rect = rectAPantalla(obstaculo, estado.camara);
   switch (obstaculo.tipo) {
-    case "muro":
+    case TIPOS_OBSTACULO.MURO:
       dibujarMosaico(
         contexto,
-        "muro",
+        SPRITES.MURO,
         rect,
         rect.alto / ALTO_IMAGEN_MURO,
         paleta.borde,
       );
       break;
-    case "sierra":
+    case TIPOS_OBSTACULO.SIERRA:
       dibujarSierra(contexto, rect, estado.tiempoMs, paleta);
       break;
-    case "caja":
-      dibujarSprite(contexto, "caja", rect, COLOR_CAJA);
+    case TIPOS_OBSTACULO.CAJA:
+      dibujarSprite(contexto, SPRITES.CAJA, rect, COLORES.CAJA);
       break;
-    case "rebotador":
-      dibujarSprite(contexto, "rebotador", rect, paleta.acento);
+    case TIPOS_OBSTACULO.REBOTADOR:
+      dibujarSprite(contexto, SPRITES.REBOTADOR, rect, paleta.acento);
       break;
     default:
-      dibujarSprite(contexto, "agujero", rect, COLOR_AGUJERO);
+      dibujarSprite(contexto, SPRITES.AGUJERO, rect, COLORES.AGUJERO);
   }
 }
 
@@ -141,7 +144,7 @@ function dibujarSierra(contexto, rect, tiempoMs, paleta) {
   contexto.rotate(angulo);
   dibujarSprite(
     contexto,
-    "sierra",
+    SPRITES.SIERRA,
     {
       x: -rect.ancho / 2,
       y: -rect.alto / 2,

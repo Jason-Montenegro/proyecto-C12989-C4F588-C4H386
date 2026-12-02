@@ -1,3 +1,5 @@
+import { ACCIONES, EVENTOS_DOM, IDS_PAGINA } from "../constantes.js";
+
 /** @typedef {import("../tipos.js").Despachador} Despachador */
 
 /*
@@ -16,22 +18,26 @@
 export function registrarControles(documento, despachar, senal) {
   const opciones = { signal: senal };
   documento
-    .getElementById("boton-iniciar")
-    ?.addEventListener("click", () => despachar({ tipo: "iniciar" }), opciones);
-  documento
-    .getElementById("boton-reiniciar")
+    .getElementById(IDS_PAGINA.BOTON_INICIAR)
     ?.addEventListener(
-      "click",
-      () => despachar({ tipo: "reiniciar" }),
+      EVENTOS_DOM.CLIC,
+      () => despachar({ tipo: ACCIONES.INICIAR }),
+      opciones,
+    );
+  documento
+    .getElementById(IDS_PAGINA.BOTON_REINICIAR)
+    ?.addEventListener(
+      EVENTOS_DOM.CLIC,
+      () => despachar({ tipo: ACCIONES.REINICIAR }),
       opciones,
     );
   // Cerrar el diálogo final con Esc también prepara una partida nueva;
   // si no, la partida quedaría en "terminada" sin forma de volver a jugar.
   documento
-    .getElementById("dialogo-final")
+    .getElementById(IDS_PAGINA.DIALOGO_FINAL)
     ?.addEventListener(
-      "cancel",
-      () => despachar({ tipo: "reiniciar" }),
+      EVENTOS_DOM.CANCELAR,
+      () => despachar({ tipo: ACCIONES.REINICIAR }),
       opciones,
     );
 }

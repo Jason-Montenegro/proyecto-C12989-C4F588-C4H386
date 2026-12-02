@@ -1,5 +1,9 @@
 "use client";
 import { useState, useContext, createContext, type ReactNode } from "react";
+import { FASES } from "../../public/game/constantes.js";
+
+// any of the values of FASES
+export type Phase = (typeof FASES)[keyof typeof FASES];
 
 export type RoomPlayer = {
   id: string;
@@ -11,7 +15,7 @@ export type RoomPlayer = {
 
 export type Room = {
   code: string;
-  phase: "waiting" | "running" | "results";
+  phase: Phase;
   players: RoomPlayer[];
   localPlayerId: string;
   // seconds to wait for the host, null if its online
@@ -22,6 +26,7 @@ export type Warning =
   | "invalidCode"
   | "roomIsFull"
   | "gameAlreadyRunning"
+  | "alreadyInside"
   | "finishedGame"
   | "connectionError";
 
@@ -56,7 +61,7 @@ const GUEST: RoomPlayer = {
 
 const createFakeRoom = (code: string, localPlayerId: string): Room => ({
   code,
-  phase: "waiting",
+  phase: FASES.ESPERANDO,
   players: [HOST, GUEST],
   localPlayerId,
   waitingHost: null,
@@ -66,7 +71,7 @@ function useFakeGameRoom(): GameRoomState {
   const [room, setRoom] = useState<Room | null>(null);
   const [warning, setWarning] = useState<Warning | null>(null);
 
-  const setPhase = (phase: Room["phase"]): void => {
+  const setPhase = (phase: Phase): void => {
     setRoom((current) => (current ? { ...current, phase } : null));
   };
 
@@ -87,7 +92,7 @@ function useFakeGameRoom(): GameRoomState {
       setWarning(null);
       setRoom(createFakeRoom("ABCD", GUEST.id));
     },
-    start: () => setPhase("running"),
+    start: () => setPhase(FASES.EN_CARRERA),
     ready: () => {
       setRoom((current) =>
         current
@@ -107,7 +112,7 @@ function useFakeGameRoom(): GameRoomState {
         current
           ? {
             ...current,
-            phase: "waiting",
+            phase: FASES.ESPERANDO,
             players: current.players.map((player) => ({
               ...player,
               isReady: false,

@@ -1,4 +1,4 @@
-import { IMPULSO_MS } from "../constantes.js";
+import { EVENTOS, IMPULSO_MS, TIPOS_ZONA } from "../constantes.js";
 import { contienePunto } from "./geometria.js";
 
 /** @typedef {import("../tipos.js").EventoJuego} EventoJuego */
@@ -31,12 +31,12 @@ export function actualizarEfectos(jugador, zonas, dtMs) {
  * @returns {EventoJuego[]} Evento "impulso" si el efecto empezó.
  */
 function revisarImpulso(jugador, zonas) {
-  if (!estaEnZona(jugador, zonas, "impulso")) {
+  if (!estaEnZona(jugador, zonas, TIPOS_ZONA.IMPULSO)) {
     return [];
   }
   const empezo = jugador.impulsoMs === 0;
   jugador.impulsoMs = IMPULSO_MS;
-  return empezo ? [{ tipo: "impulso", jugadorId: jugador.id }] : [];
+  return empezo ? [{ tipo: EVENTOS.IMPULSO, jugadorId: jugador.id }] : [];
 }
 
 /**
@@ -46,10 +46,10 @@ function revisarImpulso(jugador, zonas) {
  * @returns {EventoJuego[]} Evento "terrenoLento" al entrar.
  */
 function revisarTerrenoLento(jugador, zonas) {
-  const dentro = estaEnZona(jugador, zonas, "lento");
+  const dentro = estaEnZona(jugador, zonas, TIPOS_ZONA.LENTO);
   const entro = dentro && !jugador.enTerrenoLento;
   jugador.enTerrenoLento = dentro;
-  return entro ? [{ tipo: "terrenoLento", jugadorId: jugador.id }] : [];
+  return entro ? [{ tipo: EVENTOS.TERRENO_LENTO, jugadorId: jugador.id }] : [];
 }
 
 /**

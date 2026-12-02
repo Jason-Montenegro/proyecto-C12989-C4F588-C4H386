@@ -1,9 +1,12 @@
-import { CANTIDAD_BOTS } from "../constantes.js";
+import {
+  CANTIDAD_BOTS,
+  ID_JUGADOR_LOCAL,
+  PREFIJOS_ID,
+  SPRITES,
+  TEXTOS,
+} from "../constantes.js";
 
 /** @typedef {import("../tipos.js").Participante} Participante */
-
-/** Nombre del jugador local cuando la página no indica uno. */
-const NOMBRE_POR_DEFECTO = "Tú";
 
 /**
  * Participantes de una partida local: el jugador de este dispositivo y
@@ -14,10 +17,10 @@ const NOMBRE_POR_DEFECTO = "Tú";
 export function crearParticipantesLocales(nombreJugador) {
   return [
     {
-      id: "jugador-1",
-      nombre: nombreJugador || NOMBRE_POR_DEFECTO,
+      id: ID_JUGADOR_LOCAL,
+      nombre: nombreJugador || TEXTOS.NOMBRE_POR_DEFECTO,
       esHumano: true,
-      sprite: "jugador_azul",
+      sprite: SPRITES.JUGADOR_AZUL,
     },
     ...Array.from({ length: CANTIDAD_BOTS }, (_, indice) => crearBot(indice)),
   ];
@@ -31,9 +34,9 @@ export function crearParticipantesLocales(nombreJugador) {
 function crearBot(indice) {
   const numero = indice + 1;
   return {
-    id: `bot-${numero}`,
-    nombre: `Bot ${numero}`,
+    id: `${PREFIJOS_ID.BOT}${numero}`,
+    nombre: `${TEXTOS.PREFIJO_BOT}${numero}`,
     esHumano: false,
-    sprite: "jugador_rojo",
+    sprite: SPRITES.JUGADOR_ROJO,
   };
 }

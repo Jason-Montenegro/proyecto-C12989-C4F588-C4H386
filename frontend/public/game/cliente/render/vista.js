@@ -1,4 +1,10 @@
-import { ALTO_VISTA, ANCHO_MUNDO } from "../../constantes.js";
+import {
+  ALTO_VISTA,
+  ANCHO_MUNDO,
+  CANVAS,
+  ERRORES,
+  EVENTOS_DOM,
+} from "../../constantes.js";
 
 /**
  * Obtiene el contexto 2D del canvas y mantiene su resolución nítida
@@ -10,14 +16,18 @@ import { ALTO_VISTA, ANCHO_MUNDO } from "../../constantes.js";
  * @returns {CanvasRenderingContext2D} Contexto listo para dibujar.
  */
 export function prepararCanvas(canvas, senal) {
-  const contexto = canvas.getContext("2d");
+  const contexto = canvas.getContext(CANVAS.CONTEXTO);
   if (!contexto) {
-    throw new Error("El navegador no permite dibujar en el canvas.");
+    throw new Error(ERRORES.SIN_CANVAS);
   }
   ajustarResolucion(canvas, contexto);
-  window.addEventListener("resize", () => ajustarResolucion(canvas, contexto), {
-    signal: senal,
-  });
+  window.addEventListener(
+    EVENTOS_DOM.REDIMENSION,
+    () => ajustarResolucion(canvas, contexto),
+    {
+      signal: senal,
+    },
+  );
   return contexto;
 }
 

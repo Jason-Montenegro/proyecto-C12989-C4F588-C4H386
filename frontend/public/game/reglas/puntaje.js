@@ -1,3 +1,5 @@
+import { ESTADOS_JUGADOR, EVENTOS } from "../constantes.js";
+
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
 /** @typedef {import("../tipos.js").EventoJuego} EventoJuego */
 /** @typedef {import("../tipos.js").FilaClasificacion} FilaClasificacion */
@@ -18,13 +20,14 @@ export function revisarMeta(estado) {
   return estado.jugadores
     .filter(
       (jugador) =>
-        jugador.estado === "corriendo" && jugador.y >= estado.mapa.metaY,
+        jugador.estado === ESTADOS_JUGADOR.CORRIENDO &&
+        jugador.y >= estado.mapa.metaY,
     )
     .map((jugador) => {
-      jugador.estado = "terminado";
+      jugador.estado = ESTADOS_JUGADOR.TERMINADO;
       jugador.destino = null;
       jugador.tiempoFinalMs = estado.tiempoMs + jugador.penalizacionMs;
-      return { tipo: "meta", jugadorId: jugador.id };
+      return { tipo: EVENTOS.META, jugadorId: jugador.id };
     });
 }
 

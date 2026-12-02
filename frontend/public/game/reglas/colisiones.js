@@ -1,7 +1,10 @@
 import {
   DISTANCIA_REBOTE,
+  ESTADOS_JUGADOR,
+  EVENTOS,
   MULTIPLICADOR_REBOTADOR,
   RADIO_JUGADOR,
+  TIPOS_OBSTACULO,
 } from "../constantes.js";
 import { circuloTocaRectangulo, distancia } from "./geometria.js";
 import { rebotarContraJugador, rebotarContraRectangulo } from "./rebote.js";
@@ -13,7 +16,11 @@ import { rebotarContraJugador, rebotarContraRectangulo } from "./rebote.js";
 /** @typedef {import("../tipos.js").Vector2} Vector2 */
 
 /** Obstáculos que hacen rebotar; los demás tipos matan. */
-const TIPOS_SOLIDOS = new Set(["muro", "caja", "rebotador"]);
+const TIPOS_SOLIDOS = new Set([
+  TIPOS_OBSTACULO.MURO,
+  TIPOS_OBSTACULO.CAJA,
+  TIPOS_OBSTACULO.REBOTADOR,
+]);
 
 /**
  * Hace rebotar al jugador si choca con un obstáculo sólido o con otro
@@ -52,7 +59,7 @@ function chocarConObstaculos(obstaculos, jugador, desplazamiento) {
     desplazamiento,
     calcularEmpuje(obstaculo),
   );
-  return [{ tipo: "colision", jugadorId: jugador.id }];
+  return [{ tipo: EVENTOS.COLISION, jugadorId: jugador.id }];
 }
 
 /**
@@ -66,14 +73,14 @@ function chocarConJugadores(jugadores, jugador, desplazamiento) {
   const otro = jugadores.find(
     (actual) =>
       actual !== jugador &&
-      actual.estado === "corriendo" &&
+      actual.estado === ESTADOS_JUGADOR.CORRIENDO &&
       distancia(actual, jugador) < RADIO_JUGADOR * 2,
   );
   if (!otro) {
     return [];
   }
   rebotarContraJugador(jugador, otro, desplazamiento, DISTANCIA_REBOTE);
-  return [{ tipo: "colision", jugadorId: jugador.id }];
+  return [{ tipo: EVENTOS.COLISION, jugadorId: jugador.id }];
 }
 
 /**
@@ -82,7 +89,7 @@ function chocarConJugadores(jugadores, jugador, desplazamiento) {
  * @returns {number} Distancia de rebote.
  */
 function calcularEmpuje(obstaculo) {
-  return obstaculo.tipo === "rebotador"
+  return obstaculo.tipo === TIPOS_OBSTACULO.REBOTADOR
     ? DISTANCIA_REBOTE * MULTIPLICADOR_REBOTADOR
     : DISTANCIA_REBOTE;
 }

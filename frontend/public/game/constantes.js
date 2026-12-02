@@ -1,5 +1,6 @@
 /**
- * Constantes de ajuste del juego. Las distancias van en unidades del mundo,
+ * Constantes del juego: primero las de ajuste y después todas sus cadenas.
+ * Las distancias van en unidades del mundo,
  * las velocidades en unidades por segundo y las duraciones en milisegundos.
  */
 
@@ -46,3 +47,239 @@ export const TIEMPO_LIMITE_MS = 180000;
 export const MAX_DT_MS = 50;
 
 export const CANTIDAD_BOTS = 3;
+
+/**
+ * Fases de una partida. Las usan el juego, la interfaz y el servidor, así
+ * que sus valores viajan en los mensajes de la sala.
+ */
+export const FASES = Object.freeze({
+  ESPERANDO: "esperando",
+  CUENTA_REGRESIVA: "cuentaRegresiva",
+  EN_CARRERA: "enCarrera",
+  TERMINADA: "terminada",
+});
+
+/** Estados de un jugador durante la carrera. */
+export const ESTADOS_JUGADOR = Object.freeze({
+  CORRIENDO: "corriendo",
+  MUERTO: "muerto",
+  TERMINADO: "terminado",
+});
+
+/** Tipos de obstáculo. `sierra` y `agujero` matan; el resto hace rebotar. */
+export const TIPOS_OBSTACULO = Object.freeze({
+  MURO: "muro",
+  CAJA: "caja",
+  REBOTADOR: "rebotador",
+  SIERRA: "sierra",
+  AGUJERO: "agujero",
+});
+
+export const TIPOS_ZONA = Object.freeze({
+  IMPULSO: "impulso",
+  LENTO: "lento",
+});
+
+/** Ejes sobre los que se mueve un obstáculo. */
+export const EJES = Object.freeze({
+  HORIZONTAL: "x",
+  VERTICAL: "y",
+});
+
+export const ACCIONES = Object.freeze({
+  MOVER: "mover",
+  INICIAR: "iniciar",
+  REINICIAR: "reiniciar",
+});
+
+/** Eventos del juego; los del navegador están en `EVENTOS_DOM`. */
+export const EVENTOS = Object.freeze({
+  COLISION: "colision",
+  MUERTE: "muerte",
+  REAPARICION: "reaparicion",
+  IMPULSO: "impulso",
+  TERRENO_LENTO: "terrenoLento",
+  META: "meta",
+  CUENTA: "cuenta",
+  INICIO: "inicio",
+  VICTORIA: "victoria",
+  ACCION_INVALIDA: "accionInvalida",
+});
+
+/** Por qué se rechazó una acción "mover". */
+export const MOTIVOS_RECHAZO = Object.freeze({
+  JUGADOR_INEXISTENTE: "jugadorInexistente",
+  FUERA_DE_FASE: "fueraDeFase",
+  JUGADOR_MUERTO: "jugadorMuerto",
+  YA_TERMINO: "yaTermino",
+  FUERA_DE_PISTA: "fueraDePista",
+});
+
+export const CAUSAS_MUERTE = Object.freeze({
+  OBSTACULO: "obstaculo",
+  BORDE: "borde",
+});
+
+/** Nombres de las imágenes de `public/assets/` (sin la extensión). */
+export const SPRITES = Object.freeze({
+  AGUJERO: "agujero",
+  CAJA: "caja",
+  IMPULSO: "impulso",
+  JUGADOR_AZUL: "jugador_azul",
+  JUGADOR_ROJO: "jugador_rojo",
+  META: "meta",
+  MURO: "muro",
+  REBOTADOR: "rebotador",
+  SIERRA: "sierra",
+  TERRENO_LENTO: "terreno_lento",
+});
+
+/** Carpeta de las imágenes, relativa a `cliente/render/sprites.js`. */
+export const RUTA_SPRITES = "../../../assets/";
+export const EXTENSION_SPRITES = ".png";
+
+export const ID_JUGADOR_LOCAL = "jugador-1";
+
+/** Comienzo de los ids numerados. */
+export const PREFIJOS_ID = Object.freeze({
+  BOT: "bot-",
+  OBSTACULO: "obstaculo-",
+  ZONA: "zona-",
+});
+
+/** Parámetro de la URL que muestra el estado de ejemplo. */
+export const PARAMETRO_DEMO = "demo";
+
+/** Ids de los elementos de la página ingame. */
+export const IDS_PAGINA = Object.freeze({
+  PISTA: "pista",
+  BOTON_INICIAR: "boton-iniciar",
+  BOTON_REINICIAR: "boton-reiniciar",
+  HUD_JUGADOR: "hud-jugador",
+  HUD_TIEMPO: "hud-tiempo",
+  HUD_MUERTES: "hud-muertes",
+  HUD_PENALIZACION: "hud-penalizacion",
+  HUD_EFECTO: "hud-efecto",
+  HUD_POSICION: "hud-posicion",
+  HUD_PROGRESO: "hud-progreso",
+  TABLA_POSICIONES: "tabla-posiciones",
+  OVERLAY_INICIO: "overlay-inicio",
+  OVERLAY_CUENTA: "overlay-cuenta",
+  MENSAJE: "mensaje-juego",
+  DIALOGO_FINAL: "dialogo-final",
+  FINAL_GANADOR: "final-ganador",
+  FINAL_TIEMPO: "final-tiempo",
+  TABLA_FINAL: "tabla-final",
+});
+
+export const EVENTOS_DOM = Object.freeze({
+  CANCELAR: "cancel",
+  CLIC: "click",
+  PUNTERO: "pointerdown",
+  REDIMENSION: "resize",
+  VISIBILIDAD: "visibilitychange",
+});
+
+/** Valor de `document.visibilityState` con la pestaña a la vista. */
+export const PESTANA_VISIBLE = "visible";
+
+export const ETIQUETAS_HTML = Object.freeze({
+  FILA: "tr",
+  CELDA: "td",
+});
+
+/** Opciones de la API del canvas. */
+export const CANVAS = Object.freeze({
+  CONTEXTO: "2d",
+  REPETIR: "repeat",
+  CENTRADO: "center",
+  FUENTE_NOMBRE: "bold 13px system-ui, sans-serif",
+});
+
+/** Variables CSS de donde el render lee su paleta. */
+export const VARIABLES_CSS = Object.freeze({
+  ASFALTO: "--track-asphalt",
+  ASFALTO_OSCURO: "--track-asphalt-dark",
+  LINEA: "--track-line",
+  BORDILLO_A: "--track-curb-a",
+  BORDILLO_B: "--track-curb-b",
+  PRIMARIO: "--color-primary",
+  ACENTO: "--color-accent",
+  PELIGRO: "--color-danger",
+  TEXTO: "--color-text",
+  FONDO: "--color-bg",
+  BORDE: "--color-border-strong",
+});
+
+/** Colores de respaldo de `VARIABLES_CSS`, con las mismas claves. */
+export const COLORES_RESPALDO = Object.freeze({
+  ASFALTO: "#2b2b40",
+  ASFALTO_OSCURO: "#1f1f30",
+  LINEA: "rgb(244 244 248 / 35%)",
+  BORDILLO_A: "#ff7088",
+  BORDILLO_B: "#f4f4f8",
+  PRIMARIO: "#ffc233",
+  ACENTO: "#3ddc84",
+  PELIGRO: "#ff7088",
+  TEXTO: "#f4f4f8",
+  FONDO: "#12122b",
+  BORDE: "#7575b3",
+});
+
+/** Colores propios del canvas, que no vienen del CSS. */
+export const COLORES = Object.freeze({
+  AVATAR: "#4f8cff",
+  CAJA: "#b07a3c",
+  AGUJERO: "#05050d",
+  LENTO: "#6b4a2b",
+  TINTE_LENTO: "rgb(107 74 43 / 55%)",
+});
+
+/** Textos que ve el jugador. */
+export const TEXTOS = Object.freeze({
+  /** Nombre del jugador local cuando la página no indica uno. */
+  NOMBRE_POR_DEFECTO: "Tú",
+  PREFIJO_BOT: "Bot ",
+  /** Para quien no llegó a la meta. */
+  SIN_TIEMPO: "No llegó a la meta",
+  SIN_GANADOR: "Nadie llegó a la meta",
+});
+
+/** Mensajes de los errores que lanza el juego. */
+export const ERRORES = Object.freeze({
+  SIN_CANVAS: "El navegador no permite dibujar en el canvas.",
+  SIN_HUMANOS: "La partida necesita al menos un jugador humano.",
+  FALTA_ELEMENTO: (/** @type {string} */ id) =>
+    `Falta el elemento #${id} en la página de juego.`,
+});
+
+/** Separadores y relleno del formato `mm:ss.cc`. */
+export const FORMATO_TIEMPO = Object.freeze({
+  RELLENO: "0",
+  SEPARADOR_SEGUNDOS: ":",
+  SEPARADOR_CENTESIMAS: ".",
+});
+
+/** Mensajes que el cliente envía a la sala. */
+export const MENSAJES_CLIENTE = Object.freeze({
+  EMPEZAR: "start",
+  MOVER: "move",
+  LISTO: "ready",
+  JUGAR_OTRA_VEZ: "playAgain",
+});
+
+/** Mensajes que la sala envía a los clientes. */
+export const MENSAJES_SERVIDOR = Object.freeze({
+  SALA: "room",
+  INICIO_CARRERA: "raceStart",
+  ESTADO_CARRERA: "raceState",
+  EVENTOS: "events",
+  PARTIDA_TERMINADA: "finishedGame",
+});
+
+/** Errores con los que la sala rechaza a quien quiere entrar. */
+export const ERRORES_SALA = Object.freeze({
+  SIN_SESION: "notLogged",
+  EN_CURSO: "gameAlreadyRunning",
+  YA_DENTRO: "alreadyInside",
+});
