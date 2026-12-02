@@ -1,4 +1,4 @@
-import { type CookieOptions, type Request, type Response } from "express";
+import { type Request, type Response } from "express";
 
 import AuthService, {
   AuthError,
@@ -8,27 +8,13 @@ import AuthService, {
 } from "../services/AuthService.ts";
 import {
   SESSION_COOKIE,
-  SESSION_DURATION_SECONDS,
+  cookieOptions,
   type SessionUser,
 } from "../models/SessionToken.ts";
 import Username from "../models/Username.ts";
 import Email from "../models/Email.ts";
 import Password from "../models/Password.ts";
 import ValidationError from "../models/ValidationError.ts";
-
-const cookieOptions = (): CookieOptions => ({
-  httpOnly: true,
-  sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
-  path: "/",
-});
-
-const startSession = (res: Response, user: SessionUser) => {
-  res.cookie(SESSION_COOKIE, AuthService.createToken(user), {
-    ...cookieOptions(),
-    maxAge: SESSION_DURATION_SECONDS * 1000,
-  });
-};
 
 const sendError = (res: Response, error: unknown) => {
   if (error instanceof AuthError || error instanceof ValidationError) {
@@ -59,18 +45,16 @@ const parseLogin = (body: Request["body"]): LoginInput => {
   }
 };
 
-const readSessionCookie = (req: Request): string | undefined => {
-  const token: unknown = req.cookies?.[SESSION_COOKIE];
-  return typeof token === "string" ? token : undefined;
-};
-
 const AuthController = {
   // POST /register: creates the user and logs them in right away
   register: async (req: Request, res: Response) => {
     try {
       const user = await AuthService.register(parseRegister(req.body));
-      startSession(res, user);
-      res.status(201).json({ user });
+      req.session.regenerate((error) => {
+        if (error) return sendError(res, error);
+        req.session.user = user;
+        res.status(201).json({ user });
+      });
     } catch (error) {
       sendError(res, error);
     }
@@ -80,8 +64,11 @@ const AuthController = {
   login: async (req: Request, res: Response) => {
     try {
       const user = await AuthService.login(parseLogin(req.body));
-      startSession(res, user);
-      res.status(200).json({ user });
+      req.session.regenerate((error) => {
+        if (error) return sendError(res, error);
+        req.session.user = user;
+        res.status(200).json({ user });
+      });
     } catch (error) {
       sendError(res, error);
     }
@@ -89,16 +76,16 @@ const AuthController = {
 
   // POST /logout: always succeeds, even without a session
   logout: (req: Request, res: Response) => {
-    AuthService.logout(readSessionCookie(req));
-    res.clearCookie(SESSION_COOKIE, cookieOptions());
-    res.status(204).end();
+    req.session.destroy((_error) => {
+      res.clearCookie(SESSION_COOKIE, cookieOptions());
+      res.status(204).end();
+    });
   },
 
   // GET /session: runs after requireLogged, which sets res.locals.user
-  session: (_req: Request, res: Response) => {
-    res.status(200).json({ user: res.locals.user as SessionUser });
+  session: (req: Request, res: Response) => {
+    res.status(200).json({ user: req.session.user as SessionUser });
   },
 };
 
-export { readSessionCookie };
 export default AuthController;

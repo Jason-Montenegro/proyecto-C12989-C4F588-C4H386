@@ -4,34 +4,77 @@ import express, {
   type Response,
 } from "express";
 import cors from "cors";
-import cookieParser from "cookie-parser";
+import morgan from "morgan";
+import session from "express-session";
 import AuthRouter from "./routes/auth.routes.ts";
-
-if (!process.env.JWT_SECRET) {
-  console.error("JWT_SECRET is not set in .env file");
-  process.exit(1);
-}
+import {
+  SESSION_COOKIE,
+  SESSION_DURATION_SECONDS,
+  cookieOptions,
+} from "./models/SessionToken.ts";
 
 const app = express();
 
-const port = Number(process.env.PORT) || 8082;
+// check for environment variables
+const environmentVariables = [
+  "NODE_ENV",
+  "SESSION_SECRET",
+  "CORS_ORIGINS",
+  "COOKIE_SECURE",
+  "COOKIE_SAMESITE",
+  "PORT",
+];
+let exitDueToEnvironmentVariables = false;
+for (const envVar of environmentVariables) {
+  if (!process.env[envVar]) {
+    console.error(`Missing environment variable: ${envVar}`);
+    exitDueToEnvironmentVariables = true;
+  }
+}
+if (!["lax", "none"].includes(process.env.COOKIE_SAMESITE ?? "")) {
+  console.error("COOKIE_SAMESITE must be lax or none");
+  exitDueToEnvironmentVariables = true;
+}
+if (
+  process.env.COOKIE_SAMESITE === "none" &&
+  process.env.COOKIE_SECURE !== "true"
+) {
+  console.error("COOKIE_SAMESITE=none requires COOKIE_SECURE=true");
+  exitDueToEnvironmentVariables = true;
+}
+if (exitDueToEnvironmentVariables) process.exit(1);
 
+const port = Number(process.env.PORT);
+const origins = process.env.CORS_ORIGINS?.split(",").map((o) => o.trim());
 const corsConfig = {
-  origin: `http://localhost:8081`,
+  origin: origins,
   credentials: true,
   preflightContinue: false,
-  optionsSuccessStatus: 204,
+  optionsSuccessStatus: 200,
 };
 
 // middleware
 app.use(cors(corsConfig));
-app.use(cookieParser());
+app.use(
+  session({
+    name: SESSION_COOKIE,
+    secret: process.env.SESSION_SECRET!,
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+      ...cookieOptions(),
+      maxAge: SESSION_DURATION_SECONDS * 1000,
+    },
+  }),
+);
+app.use(morgan("common"));
 
 // routes
 app.use("/api/v1/auth", AuthRouter);
 
 app.use((req, res) => {
-  res.status(404).json({ error: "unknown route" });
+  res.status(404).json({ error: "Unknown route" });
 });
 
 // handler for errors thrown by middleware

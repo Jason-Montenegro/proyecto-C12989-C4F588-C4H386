@@ -1,7 +1,6 @@
 import { type NextFunction, type Request, type Response } from "express";
 
 import AuthService from "../services/AuthService.ts";
-import { readSessionCookie } from "../controllers/auth.controller.ts";
 
 // middleware which validates that the user is logged
 const requireLogged = async (
@@ -10,7 +9,7 @@ const requireLogged = async (
   next: NextFunction,
 ) => {
   try {
-    res.locals.user = await AuthService.getSession(readSessionCookie(req));
+    res.locals.user = await AuthService.getSession(req.session.user);
   } catch {
     res.status(401).json({ error: "User not logged" });
     return;

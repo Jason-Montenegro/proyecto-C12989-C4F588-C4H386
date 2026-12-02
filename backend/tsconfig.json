@@ -24,7 +24,11 @@
     "noEmit": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@/routes/*": ["./src/routes/*"]
+      "@/routes/*": ["./src/routes/*"],
+      "@/controllers/*": ["./src/controllers/*"],
+      "@/middleware/*": ["./src/middleware/*"],
+      "@/models/*": ["./src/models/*"],
+      "@/services/*": ["./src/services/*"]
     }
   },
   "include": ["**/*.ts"],
