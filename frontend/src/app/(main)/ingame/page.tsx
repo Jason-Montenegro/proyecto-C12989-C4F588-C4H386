@@ -1,4 +1,5 @@
 import Script from "next/script";
+import AccionesResultados from "@/app/components/AccionesResultados";
 import EnlaceSalir from "./EnlaceSalir";
 import PistaJuego from "./PistaJuego";
 import styles from "./ingame.module.css";
@@ -62,7 +63,9 @@ export default function InGamePage() {
               +00:00.00
             </dd>
             <dt>Efecto activo</dt>
-            <dd id="hud-efecto">Ninguno</dd>
+            <dd id="hud-efecto" className={styles.effect}>
+              Ninguno
+            </dd>
             <dt>Posición</dt>
             <dd id="hud-posicion">—</dd>
             <dt>Progreso</dt>
@@ -109,7 +112,10 @@ export default function InGamePage() {
         <p>
           Tu tiempo: <span id="final-tiempo"></span>
         </p>
-        <table className="compactTable">
+        <p>
+          Tu mejor marca: <span id="final-mejor"></span>
+        </p>
+        <table className={`compactTable ${styles.results}`}>
           <caption>Posiciones finales</caption>
           <thead>
             <tr>
@@ -120,16 +126,7 @@ export default function InGamePage() {
           </thead>
           <tbody id="tabla-final"></tbody>
         </table>
-        <ul className={styles.dialogActions}>
-          <li>
-            <button type="button" id="boton-reiniciar">
-              Jugar de nuevo
-            </button>
-          </li>
-          <li>
-            <EnlaceSalir id="boton-abandonar">Salir al lobby</EnlaceSalir>
-          </li>
-        </ul>
+        <AccionesResultados className={styles.dialogActions} />
       </dialog>
 
       <Script

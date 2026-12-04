@@ -113,8 +113,18 @@
   inset-inline: var(--space-4);
   top: var(--space-4);
   margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
+  font-weight: 600;
   text-align: center;
   pointer-events: none;
+}
+
+/* feedback.js empties it when the message expires */
+.message:empty {
+  display: none;
 }
 
 .dialogActions {
@@ -183,34 +193,62 @@
   color: var(--color-danger);
 }
 
-.boost {
-  display: inline-block;
+/* hud.js writes the active effect in data-efecto */
+.effect {
+  place-self: center end;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
   font-size: 0.75rem;
   white-space: nowrap;
+}
+
+.effect[data-efecto="impulso"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   animation: boost-pulse 1s ease-in-out infinite;
 }
 
-.standings td:first-child {
+.effect[data-efecto="lento"],
+.effect[data-efecto="aturdido"],
+.effect[data-efecto="reapareciendo"] {
+  background: var(--color-surface-raised);
+  color: var(--color-danger);
+}
+
+.effect[data-efecto="enMeta"] {
+  background: var(--color-accent);
+  color: var(--color-on-primary);
+}
+
+.standings td:first-child,
+.results td:first-child {
   font-family: var(--font-heading);
   font-size: 0.75rem;
 }
 
-.currentPlayer {
+/* hud.js and overlays.js mark the rows with data-estado and aria-current */
+.standings tr[aria-current="true"],
+.results tr[aria-current="true"] {
   background: rgb(255 194 51 / 12%);
   box-shadow: inset 4px 0 0 var(--color-primary);
   font-weight: 700;
 }
 
-.racing {
+.standings tr[data-estado="corriendo"] td:last-child {
   color: var(--color-accent);
 }
 
-.respawning {
+.standings tr[data-estado="muerto"] td:last-child {
   color: var(--color-danger);
+  font-style: italic;
+}
+
+.standings tr[data-estado="terminado"] td:last-child {
+  color: var(--color-primary);
+}
+
+.standings tr[data-estado="desconectado"] {
+  color: var(--color-text-muted);
   font-style: italic;
 }
 

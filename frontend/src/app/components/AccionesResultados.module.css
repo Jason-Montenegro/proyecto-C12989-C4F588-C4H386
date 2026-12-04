@@ -1,0 +1,5 @@
+.status {
+  margin-block: var(--space-4) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
