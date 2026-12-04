@@ -4,12 +4,19 @@ import { avanzarCamara } from "../reglas/camara.js";
 import { resolverColisiones } from "../reglas/colisiones.js";
 import { moverJugador, moverObstaculos } from "../reglas/movimiento.js";
 import { actualizarProgreso } from "../reglas/puntaje.js";
+import {
+  anotarDesvio,
+  corregirDesvio,
+  crearDesvio,
+  recordarMostrado,
+} from "./suavizado.js";
 
 /** @typedef {import("../tipos.js").Accion} Accion */
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
 /** @typedef {import("../tipos.js").EventoJuego} EventoJuego */
 /** @typedef {import("../tipos.js").Vector2} Vector2 */
 /** @typedef {import("./bucle.js").Partida} Partida */
+/** @typedef {import("./suavizado.js").Desvio} Desvio */
 
 /**
  * Destino que el jugador local eligió y que el servidor todavía no confirma.
@@ -27,6 +34,9 @@ const TOLERANCIA_DESTINO = 0.5;
 /** @type {WeakMap<Partida, DestinoPendiente>} */
 const pendientes = new WeakMap();
 
+/** @type {WeakMap<Partida, Desvio>} */
+const desvios = new WeakMap();
+
 /**
  * Escucha la carrera del servidor. La primera que llega convierte la partida
  * en multijugador: desde ahí el estado lo decide el servidor, y este cliente
@@ -43,6 +53,7 @@ export function conectarSala(partida) {
       partida.enSala = true;
       partida.estado = { ...estado, jugadorLocalId };
       pendientes.delete(partida);
+      desvios.set(partida, crearDesvio());
     },
     opciones,
   );
@@ -73,18 +84,32 @@ function leerDetalle(evento) {
 
 /**
  * Reemplaza el estado por el del servidor, que corrige toda la predicción.
- * Si el destino del jugador local aún no llegó al servidor, lo conserva
- * para que el avatar no se frene mientras viaja el mensaje.
+ * La corrección se ve poco a poco (ver `suavizado.js`): si un mensaje
+ * llega tarde, la imagen no salta hacia atrás.
  * @param {Partida} partida Partida en curso (se modifica).
  * @param {Partial<EstadoJuego>} recibido Estado del servidor, sin el mapa.
  * @returns {void}
  */
 function recibirEstado(partida, recibido) {
-  if (!partida.enSala) {
+  const desvio = desvios.get(partida);
+  if (!partida.enSala || !desvio) {
     return;
   }
+  const { estado } = partida;
+  const mostrado = recordarMostrado(estado);
+  Object.assign(estado, recibido, { jugadorLocalId: estado.jugadorLocalId });
+  conservarPendiente(partida);
+  anotarDesvio(estado, mostrado, desvio);
+}
+
+/**
+ * Si el destino del jugador local aún no llegó al servidor, lo conserva
+ * para que el avatar no se frene mientras viaja el mensaje.
+ * @param {Partida} partida Partida en curso (se modifica).
+ * @returns {void}
+ */
+function conservarPendiente(partida) {
   const { jugadorLocalId } = partida.estado;
-  Object.assign(partida.estado, recibido, { jugadorLocalId });
   const pendiente = pendientes.get(partida);
   const local = partida.estado.jugadores.find(
     (jugador) => jugador.id === jugadorLocalId,
@@ -116,14 +141,20 @@ function mismoDestino(destino, esperado) {
 
 /**
  * Paso de una partida multijugador: envía los movimientos, predice la
- * carrera hasta el próximo mensaje y ubica los obstáculos móviles.
+ * carrera hasta el próximo mensaje, suaviza la última corrección del
+ * servidor y ubica los obstáculos móviles.
  * @param {Partida} partida Partida en curso (se modifica).
  * @param {number} dtMs Tiempo desde el cuadro anterior, ya acotado.
  * @returns {EventoJuego[]} Eventos que llegaron del servidor.
  */
 export function avanzarEnSala(partida, dtMs) {
   partida.cola.vaciar().forEach((accion) => enviarMovimiento(partida, accion));
+  const antes = recordarMostrado(partida.estado);
   predecir(partida.estado, dtMs);
+  const desvio = desvios.get(partida);
+  if (desvio) {
+    corregirDesvio(partida.estado, antes, desvio, dtMs);
+  }
   moverObstaculos(partida.estado.mapa.obstaculos, partida.estado.tiempoMs);
   return partida.eventosSala.splice(0);
 }
