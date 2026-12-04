@@ -1,18 +1,16 @@
-import {
-  ETIQUETAS_HTML,
-  FASES,
-  FORMATO_TIEMPO,
-  TEXTOS,
-} from "../constantes.js";
+import { FASES, TEXTOS } from "../constantes.js";
 import { obtenerClasificacion } from "../reglas/puntaje.js";
+import { describirTiempo, formatearTiempo } from "./formato.js";
+import { crearFilaTabla } from "./hud.js";
+import { registrarMejorTiempo } from "./marcas.js";
 
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
 /** @typedef {import("./hud.js").ElementosHud} ElementosHud */
 
 /*
- * STUB PROVISIONAL (dueño: interfaz).
  * Oculta el overlay de inicio cuando la partida sale de "esperando" y abre
- * el diálogo final cuando la carrera termina.
+ * el diálogo final cuando la carrera termina. Los botones del diálogo los
+ * pone React (`AccionesResultados`), porque dependen de la sala.
  * Pendiente: overlay de la cuenta regresiva.
  */
 
@@ -45,7 +43,8 @@ function actualizarDialogoFinal(elementos, estado) {
 }
 
 /**
- * Escribe el ganador, el tiempo del jugador local y las posiciones finales.
+ * Escribe el ganador, el tiempo y la mejor marca del jugador local, y las
+ * posiciones finales.
  * @param {ElementosHud} elementos Elementos de la interfaz.
  * @param {EstadoJuego} estado Estado de la partida.
  * @returns {void}
@@ -57,53 +56,36 @@ function llenarDialogoFinal(elementos, estado) {
   const local = estado.jugadores.find(
     (jugador) => jugador.id === estado.jugadorLocalId,
   );
+  const mejor = local ? registrarMejorTiempo(local) : null;
   elementos.finalGanador.textContent = ganador
     ? ganador.nombre
     : TEXTOS.SIN_GANADOR;
   elementos.finalTiempo.textContent = describirTiempo(
     local?.tiempoFinalMs ?? null,
   );
-
-  const filas = obtenerClasificacion(estado).map((fila) => {
-    const tr = document.createElement(ETIQUETAS_HTML.FILA);
-    [String(fila.posicion), fila.nombre, describirTiempo(fila.tiempoFinalMs)]
-      .map((texto) => {
-        const td = document.createElement(ETIQUETAS_HTML.CELDA);
-        td.textContent = texto;
-        return td;
-      })
-      .forEach((td) => tr.append(td));
-    return tr;
-  });
-  elementos.tablaFinal.replaceChildren(...filas);
+  elementos.finalMejor.textContent =
+    mejor === null ? TEXTOS.SIN_MARCA : formatearTiempo(mejor);
+  llenarTablaFinal(elementos.tablaFinal, estado);
 }
 
 /**
- * Tiempo final legible, o el aviso de que no llegó.
- * @param {number|null} ms Tiempo final en milisegundos.
- * @returns {string} Texto para mostrar.
+ * Escribe las posiciones finales, con el tiempo de cada uno y la fila del
+ * jugador local resaltada.
+ * @param {HTMLTableSectionElement} cuerpo `tbody` de la tabla final.
+ * @param {EstadoJuego} estado Estado de la partida.
+ * @returns {void}
  */
-function describirTiempo(ms) {
-  return ms === null ? TEXTOS.SIN_TIEMPO : formatearTiempo(ms);
-}
-
-/**
- * Da formato `mm:ss.cc` a una duración.
- * @param {number} ms Duración en milisegundos.
- * @returns {string} Duración con minutos, segundos y centésimas.
- */
-export function formatearTiempo(ms) {
-  const centesimas = Math.floor(ms / 10);
-  const minutos = Math.floor(centesimas / 6000);
-  const segundos = Math.floor((centesimas % 6000) / 100);
-  const resto = centesimas % 100;
-  return `${dosDigitos(minutos)}${FORMATO_TIEMPO.SEPARADOR_SEGUNDOS}${dosDigitos(segundos)}${FORMATO_TIEMPO.SEPARADOR_CENTESIMAS}${dosDigitos(resto)}`;
-}
-
-/**
- * @param {number} numero Entero de 0 a 99.
- * @returns {string} Número con dos dígitos.
- */
-function dosDigitos(numero) {
-  return String(numero).padStart(2, FORMATO_TIEMPO.RELLENO);
+function llenarTablaFinal(cuerpo, estado) {
+  const filas = obtenerClasificacion(estado).map((fila) =>
+    crearFilaTabla({
+      textos: [
+        String(fila.posicion),
+        fila.nombre,
+        describirTiempo(fila.tiempoFinalMs),
+      ],
+      estado: fila.estado,
+      esLocal: fila.jugadorId === estado.jugadorLocalId,
+    }),
+  );
+  cuerpo.replaceChildren(...filas);
 }

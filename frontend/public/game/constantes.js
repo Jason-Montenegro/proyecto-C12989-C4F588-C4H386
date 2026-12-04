@@ -118,6 +118,32 @@ export const CAUSAS_MUERTE = Object.freeze({
   BORDE: "borde",
 });
 
+/**
+ * Efecto que el HUD muestra para el jugador local. Se escribe en
+ * `data-efecto` para que el CSS lo resalte.
+ */
+export const EFECTOS_HUD = Object.freeze({
+  NINGUNO: "ninguno",
+  IMPULSO: "impulso",
+  LENTO: "lento",
+  ATURDIDO: "aturdido",
+  REAPARECIENDO: "reapareciendo",
+  EN_META: "enMeta",
+});
+
+/** Estado de una fila de la tabla de posiciones, en `data-estado`. */
+export const ESTADOS_FILA = Object.freeze({
+  ...ESTADOS_JUGADOR,
+  DESCONECTADO: "desconectado",
+});
+
+/** Cupo de una sala y largo de su código; el servidor usa los mismos. */
+export const LIMITES_SALA = Object.freeze({
+  MINIMO_JUGADORES: 2,
+  MAXIMO_JUGADORES: 10,
+  LARGO_CODIGO: 4,
+});
+
 /** Nombres de las imágenes de `public/assets/` (sin la extensión). */
 export const SPRITES = Object.freeze({
   AGUJERO: "agujero",
@@ -166,8 +192,22 @@ export const IDS_PAGINA = Object.freeze({
   DIALOGO_FINAL: "dialogo-final",
   FINAL_GANADOR: "final-ganador",
   FINAL_TIEMPO: "final-tiempo",
+  FINAL_MEJOR: "final-mejor",
   TABLA_FINAL: "tabla-final",
 });
+
+/** Atributos que la interfaz escribe en la página. */
+export const ATRIBUTOS_HTML = Object.freeze({
+  /** Marca la fila del jugador local. */
+  ACTUAL: "aria-current",
+  VERDADERO: "true",
+});
+
+/**
+ * Prefijo de la clave de `localStorage` con la mejor marca de cada usuario;
+ * la clave termina con su nombre.
+ */
+export const CLAVE_MEJOR_TIEMPO = "mejorTiempo-";
 
 export const EVENTOS_DOM = Object.freeze({
   CANCELAR: "cancel",
@@ -239,7 +279,42 @@ export const TEXTOS = Object.freeze({
   /** Para quien no llegó a la meta. */
   SIN_TIEMPO: "No llegó a la meta",
   SIN_GANADOR: "Nadie llegó a la meta",
+  SIN_MARCA: "Todavía no tienes una",
+  SIN_POSICION: "—",
+  PREFIJO_PENALIZACION: "+",
+  POSICION: (/** @type {number} */ posicion, /** @type {number} */ total) =>
+    `${posicion}.º de ${total}`,
+  EFECTOS: Object.freeze({
+    [EFECTOS_HUD.NINGUNO]: "Ninguno",
+    [EFECTOS_HUD.IMPULSO]: "Impulso",
+    [EFECTOS_HUD.LENTO]: "Terreno lento",
+    [EFECTOS_HUD.ATURDIDO]: "Aturdido",
+    [EFECTOS_HUD.REAPARECIENDO]: "Reapareciendo",
+    [EFECTOS_HUD.EN_META]: "En la meta",
+  }),
+  ESTADOS: Object.freeze({
+    [ESTADOS_FILA.CORRIENDO]: "En carrera",
+    [ESTADOS_FILA.MUERTO]: "Reapareciendo",
+    [ESTADOS_FILA.TERMINADO]: "En la meta",
+    [ESTADOS_FILA.DESCONECTADO]: "Desconectado",
+  }),
+  /** Por qué no se aceptó un movimiento, en `#mensaje-juego`. */
+  RECHAZOS: Object.freeze({
+    [MOTIVOS_RECHAZO.JUGADOR_INEXISTENTE]: "No participas en esta carrera.",
+    [MOTIVOS_RECHAZO.FUERA_DE_FASE]: "Todavía no puedes moverte.",
+    [MOTIVOS_RECHAZO.JUGADOR_MUERTO]:
+      "Movimiento inválido: estás reapareciendo.",
+    [MOTIVOS_RECHAZO.YA_TERMINO]: "Ya llegaste a la meta.",
+    [MOTIVOS_RECHAZO.FUERA_DE_PISTA]:
+      "Movimiento inválido: ese punto está fuera de la pista.",
+  }),
+  MUERTE: (/** @type {string} */ penalizacion) =>
+    `¡Caíste! Penalización de +${penalizacion}`,
+  META: "¡Llegaste a la meta!",
 });
+
+/** Cuánto se ve un mensaje de `#mensaje-juego`. */
+export const MENSAJE_MS = 2500;
 
 /** Mensajes de los errores que lanza el juego. */
 export const ERRORES = Object.freeze({
