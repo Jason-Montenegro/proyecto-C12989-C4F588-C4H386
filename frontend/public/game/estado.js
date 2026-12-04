@@ -20,7 +20,7 @@ const MARGEN_INFERIOR_SALIDA = 0.12;
  * Crea el estado de una partida nueva con todos los jugadores en la salida.
  * El mapa se copia para que mover obstáculos no altere su definición.
  * @param {Mapa} mapa Circuito de la partida.
- * @param {Participante[]} participantes Jugadores, humanos o bots.
+ * @param {Participante[]} participantes Jugadores de la partida.
  * @returns {EstadoJuego} Estado listo para la fase "esperando".
  */
 export function crearEstadoInicial(mapa, participantes) {

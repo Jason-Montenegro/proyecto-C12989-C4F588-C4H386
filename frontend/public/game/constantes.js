@@ -46,8 +46,6 @@ export const TIEMPO_LIMITE_MS = 180000;
 /** Paso de tiempo máximo por cuadro, para evitar saltos tras una pausa. */
 export const MAX_DT_MS = 50;
 
-export const CANTIDAD_BOTS = 3;
-
 /**
  * Fases de una partida. Las usan el juego, la interfaz y el servidor, así
  * que sus valores viajan en los mensajes de la sala.
@@ -142,7 +140,6 @@ export const ID_JUGADOR_LOCAL = "jugador-1";
 
 /** Comienzo de los ids numerados. */
 export const PREFIJOS_ID = Object.freeze({
-  BOT: "bot-",
   OBSTACULO: "obstaculo-",
   ZONA: "zona-",
 });
@@ -239,7 +236,6 @@ export const COLORES = Object.freeze({
 export const TEXTOS = Object.freeze({
   /** Nombre del jugador local cuando la página no indica uno. */
   NOMBRE_POR_DEFECTO: "Tú",
-  PREFIJO_BOT: "Bot ",
   /** Para quien no llegó a la meta. */
   SIN_TIEMPO: "No llegó a la meta",
   SIN_GANADOR: "Nadie llegó a la meta",

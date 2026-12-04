@@ -1,5 +1,10 @@
 import { crearParticipantesLocales } from "../cliente/participantes.js";
-import { CAUSAS_MUERTE, ESTADOS_JUGADOR, FASES } from "../constantes.js";
+import {
+  CAUSAS_MUERTE,
+  ESTADOS_JUGADOR,
+  FASES,
+  SPRITES,
+} from "../constantes.js";
 import { crearEstadoInicial } from "../estado.js";
 import { CIRCUITO_1 } from "../mapas/circuito1.js";
 import { calcularPenalizacion } from "../reglas/muerte.js";
@@ -7,6 +12,19 @@ import { actualizarProgreso } from "../reglas/puntaje.js";
 
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
 /** @typedef {import("../tipos.js").Jugador} Jugador */
+/** @typedef {import("../tipos.js").Participante} Participante */
+
+/**
+ * Rivales ficticios del ejemplo: la carrera en solitario no tiene rivales,
+ * pero la interfaz debe poder mostrar una sala con varios jugadores.
+ * @type {Participante[]}
+ */
+const RIVALES_DE_EJEMPLO = ["Ana", "Beto", "Caro"].map((nombre) => ({
+  id: `rival-${nombre.toLowerCase()}`,
+  nombre,
+  esHumano: true,
+  sprite: SPRITES.JUGADOR_ROJO,
+}));
 
 /**
  * Estado de ejemplo para desarrollar y probar el render y la interfaz sin
@@ -14,7 +32,10 @@ import { actualizarProgreso } from "../reglas/puntaje.js";
  * @returns {EstadoJuego} Estado a mitad de carrera.
  */
 export function crearEstadoEjemplo() {
-  const estado = crearEstadoInicial(CIRCUITO_1, crearParticipantesLocales());
+  const estado = crearEstadoInicial(CIRCUITO_1, [
+    ...crearParticipantesLocales(),
+    ...RIVALES_DE_EJEMPLO,
+  ]);
   estado.fase = FASES.EN_CARRERA;
   estado.tiempoMs = 42350;
   estado.camara.y = 1124;
@@ -26,9 +47,9 @@ export function crearEstadoEjemplo() {
 /**
  * Pone a cada jugador en uno de los casos que la interfaz debe mostrar:
  * - el jugador local con impulso y un destino;
- * - un bot dentro de terreno lento;
- * - un bot muerto esperando reaparecer, con penalización;
- * - un bot adelantado con dos muertes, aturdido tras reaparecer.
+ * - un rival dentro de terreno lento;
+ * - un rival muerto esperando reaparecer, con penalización;
+ * - un rival adelantado con dos muertes, aturdido tras reaparecer.
  * @param {Jugador[]} jugadores Jugadores de la partida (se modifican).
  * @returns {void}
  */

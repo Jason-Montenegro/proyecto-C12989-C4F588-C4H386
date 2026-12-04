@@ -13,11 +13,11 @@ import {
  * Cubre lo mínimo para jugar una carrera completa:
  * - "iniciar" salta directo a "enCarrera", sin cuenta regresiva;
  * - el reloj de carrera avanza;
- * - la carrera termina cuando todos los humanos conectados cruzan la meta o
- *   se cumple TIEMPO_LIMITE_MS, y entonces fija ganadorId y emite "victoria".
+ * - la carrera termina cuando todos los jugadores conectados cruzan la meta
+ *   o se cumple TIEMPO_LIMITE_MS, y entonces fija ganadorId y emite
+ *   "victoria".
  * Pendiente: cuenta regresiva con evento "cuenta" por segundo y evento
- * "inicio" al terminarla. Al quitar los bots, quitar también `esHumano` de
- * `carreraTerminada`.
+ * "inicio" al terminarla.
  */
 
 /**
@@ -50,15 +50,13 @@ export function actualizarFases(estado, dtMs) {
 }
 
 /**
- * Indica si la carrera ya terminó: todos los humanos conectados cruzaron la
- * meta o se acabó el tiempo. Los bots no cuentan, porque nunca llegan.
+ * Indica si la carrera ya terminó: todos los jugadores conectados cruzaron
+ * la meta o se acabó el tiempo.
  * @param {EstadoJuego} estado Estado de la partida.
  * @returns {boolean} `true` si hay que cerrar la carrera.
  */
 function carreraTerminada(estado) {
-  const activos = estado.jugadores.filter(
-    (jugador) => jugador.esHumano && !jugador.desconectado,
-  );
+  const activos = estado.jugadores.filter((jugador) => !jugador.desconectado);
   // si todos perdieron la conexión a la vez, se espera a que alguien vuelva
   const llegaron =
     activos.length > 0 &&
