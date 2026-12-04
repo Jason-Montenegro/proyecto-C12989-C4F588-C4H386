@@ -92,7 +92,7 @@ function pausarAlOcultar(reloj, cuadro, senal) {
 function ejecutarCuadro(partida, dtMs) {
   const { estado } = partida;
   const eventos = partida.enSala
-    ? avanzarEnSala(partida)
+    ? avanzarEnSala(partida, dtMs)
     : avanzarEnSolitario(partida, dtMs);
   dibujarEstado(partida.contexto, estado);
   renderizarHud(partida.hud, estado);
