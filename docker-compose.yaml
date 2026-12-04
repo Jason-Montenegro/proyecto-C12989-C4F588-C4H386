@@ -1,4 +1,4 @@
-name: httt
+name: hurry-to-the-top
 
 services:
   frontend:
@@ -9,14 +9,35 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - 3000:3000
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     environment:
-      - NODE_ENV=development
+      PORT: "${FRONTEND_PORT}"
+    env_file:
+      - .env
     volumes:
       - ./frontend:/app
       - httt-frontend-node-modules:/app/node_modules
       - httt-frontend-nextjs:/app/.next
 
+  backend:
+    container_name: httt-backend
+    pull_policy: never
+    image: httt-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
+    environment:
+      PORT: "${BACKEND_PORT}"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - ./frontend/public/game:/frontend/public/game:ro
+      - httt-backend-node-modules:/app/node_modules
+
 volumes:
   httt-frontend-node-modules:
   httt-frontend-nextjs:
+  httt-backend-node-modules:

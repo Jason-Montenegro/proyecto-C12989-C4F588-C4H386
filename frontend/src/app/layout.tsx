@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Press_Start_2P } from "next/font/google";
+import AuthProvider from "@/app/components/AuthProvider";
+import AvisosConexion from "@/app/components/AvisosConexion";
+import { GameRoomProvider } from "@/lib/room";
 import "@/app/styles/common.css";
 
 const display = Press_Start_2P({
@@ -28,7 +31,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        <AuthProvider>
+          <GameRoomProvider>
+            {children}
+            <AvisosConexion />
+          </GameRoomProvider>
+        </AuthProvider>
+      </body>
     </html>
   );
 }

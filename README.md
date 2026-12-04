@@ -105,13 +105,93 @@ así la necesidad de implementar esta capa desde cero.
 
 <https://jason-montenegro.github.io/proyecto-C12989-C4F588-C4H386/>
 
+## Cómo jugar
+
+La pista, sus obstáculos, zonas y penalizaciones se explican en el
+[manual y wiki del juego](docs/wiki/README.md).
+
+### Partida multijugador
+
+Disponible en las versiones de desarrollo y producción, que tienen servidor.
+
+1. **Iniciar sesión.** Cada jugador necesita su propia cuenta. Para probar en un
+   mismo equipo, usar una ventana normal y otra privada: dos ventanas normales
+   comparten la sesión.
+2. **Crear partida.** En el lobby, el anfitrión pulsa _Crear_. Se abre la sala
+   de espera con un código de 4 letras.
+3. **Unirse.** Los demás escriben ese código en _Unirse a partida_. El lobby
+   avisa si el código no existe, si la partida está llena (10 jugadores), si ya
+   empezó o si el jugador ya está dentro desde otra pestaña.
+4. **Sala de espera.** Todos ven a los jugadores que llegan y a los que se
+   desconectan. Solo el anfitrión ve _Empezar carrera_, que se habilita con al
+   menos 2 jugadores conectados. Cualquiera puede salir; si sale el anfitrión,
+   la sala se cierra para todos.
+5. **Carrera.** Empieza con una cuenta regresiva de 3 segundos. Clic izquierdo o toque sobre la pista para moverse. El panel
+   muestra el tiempo, las muertes, la penalización, el efecto activo, la
+   posición, el progreso y la tabla de posiciones en tiempo real. El servidor
+   simula la carrera y valida cada movimiento. Termina cuando todos los
+   jugadores conectados llegan a la meta o pasan 3 minutos.
+6. **Resultados.** Se muestran el ganador, el tiempo propio, la mejor marca y la
+   tabla final. Cada invitado elige _Estoy listo_ o salir. El anfitrión puede
+   _Jugar otra vez_ cuando todos los invitados conectados están listos, y la
+   sala vuelve a la espera con los mismos jugadores.
+
+### Desconexiones
+
+- Si un invitado pierde la conexión, la carrera sigue sin esperarlo. Al recargar
+  la página vuelve a su lugar; también puede volver a escribir el código.
+- Si el anfitrión pierde la conexión, los demás ven una cuenta regresiva de 30
+  segundos. Si no vuelve, la partida termina para todos.
+- Cuando la partida termina porque el anfitrión salió, todos vuelven al lobby
+  con un aviso.
+
+### Datos guardados en el navegador
+
+| Dato                     | Almacenamiento                                  | Uso                                          |
+| ------------------------ | ----------------------------------------------- | -------------------------------------------- |
+| Ticket de reconexión     | `localStorage`, `room-<usuario>-<código>`       | Volver a la sala al recargar o reconectarse  |
+| Última sala de la pestaña | `sessionStorage`, `lastRoom`                   | Saber a qué sala volver al recargar          |
+| Mejor marca              | `localStorage`, `mejorTiempo-<usuario>`         | Mostrar el mejor tiempo en los resultados    |
+
+### Carrera en solitario
+
+En GitHub Pages no hay servidor: _Jugar_ abre una carrera en solitario contra el
+tiempo y unirse está deshabilitado. En cualquier versión, entrar a `/ingame` sin
+una sala también abre una carrera en solitario.
+
+### Arcade Day
+
+Guía para la presentación, con el equipo del grupo como servidor:
+
+1. Levantar la [versión de producción](#versión-de-producción) y comprobar que
+   abre en `http://<IP del equipo>:8080`.
+2. Proyectar esa dirección para que la clase la abra desde sus teléfonos o
+   computadoras, conectados a la misma red.
+3. Cada jugador se registra con su propio usuario.
+4. Un integrante crea la partida y proyecta el código de la sala de espera.
+5. Mientras la clase se une, explicar los controles (clic o toque) y los
+   elementos de la pista con el [manual y wiki](docs/wiki/README.md).
+6. Al llenarse la sala (máximo 10), el anfitrión pulsa _Empezar carrera_. Al
+   terminar, los resultados muestran el ganador y el anfitrión puede jugar otra
+   vez con los mismos jugadores.
+
 ## Usage
+
+### Versiones del proyecto
+
+| Versión      | Cliente                                 | Servidor | Docker         |
+| ------------ | --------------------------------------- | -------- | -------------- |
+| Desarrollo   | `next dev`, se actualiza al guardar     | Express  | 2 contenedores |
+| Producción   | Archivos estáticos enviados por Express | Express  | 1 contenedor   |
+| GitHub Pages | Archivos estáticos enviados por GitHub  | No tiene | No se utiliza  |
+
+Los archivos estáticos se generan con `next build` en `frontend/out`.
 
 ### Requisitos de instalación
 
 - Docker
 
-### Instalación y ejecución
+### Instalación
 
 Clonar el repositorio
 
@@ -125,34 +205,147 @@ Ingresar al directorio del proyecto
 cd proyecto-C12989-C4F588-C4H386
 ```
 
-Iniciar el contenedor de Docker
+Crear los archivos de variables de entorno a partir de los ejemplos
+
+```bash
+cp ".env example" .env
+cp backend/.env.example backend/.env
+cp backend/.env.production.example backend/.env.production
+```
+
+`backend/.env` solo es necesario para desarrollo y `backend/.env.production`
+solo para producción.
+
+### Variables de entorno
+
+`.env` (raíz)
+
+| Variable        | Descripción                                                  |
+| --------------- | ------------------------------------------------------------ |
+| `NODE_ENV`      | `development`                                                |
+| `FRONTEND_PORT` | Puerto del cliente en desarrollo                             |
+| `BACKEND_PORT`  | Puerto del servidor en desarrollo                            |
+| `API_URL`       | Dirección del servidor en desarrollo, usa `BACKEND_PORT`     |
+| `DEV_HOST`      | Opcional, IP del equipo para entrar desde otros dispositivos |
+| `PROD_PORT`     | Puerto de la versión de producción                           |
+
+`backend/.env` (desarrollo) y `backend/.env.production` (producción)
+
+| Variable          | Descripción                                                           |
+| ----------------- | --------------------------------------------------------------------- |
+| `NODE_ENV`        | `development` o `production`, según el archivo                        |
+| `PORT`            | Solo en desarrollo sin Docker. Docker usa los puertos de la raíz      |
+| `SESSION_SECRET`  | Secreto de las sesiones, se genera con `openssl rand -hex 32`         |
+| `CORS_ORIGINS`    | Direcciones de los clientes permitidos, separadas por coma            |
+| `COOKIE_SECURE`   | `false` con http, `true` con https                                    |
+| `COOKIE_SAMESITE` | `lax`, o `none` si el cliente y el servidor están en sitios distintos |
+
+Con los puertos de los ejemplos, `CORS_ORIGINS` es `http://localhost:3000` en
+desarrollo y `http://localhost:8080` en producción. Si se cambia un puerto, se
+debe actualizar también en `API_URL` y `CORS_ORIGINS`.
+
+### Versión de desarrollo
+
+Iniciar los contenedores (cliente y servidor)
 
 ```bash
 docker compose up --build -d
 ```
 
-Para acceder al cliente, abrir un navegador web y dirigirse a la siguiente URL:
+Con los puertos de los ejemplos:
+
+- Cliente: `http://localhost:3000`
+- Servidor: `http://localhost:4000/api/v1`
+
+Los usuarios registrados se guardan en `backend/db/users.json`.
+
+Para ver la salida de un contenedor en ejecución, `httt-frontend` (cliente) o
+`httt-backend` (servidor):
 
 ```bash
-http://localhost:8080
+docker logs -f <nombre_del_contenedor>
 ```
 
-Para detener el contenedor, presionar `Ctrl + C` y luego ejecutar:
+Para detener los contenedores:
 
 ```bash
 docker compose down
 ```
 
-Para borrar el contenedor y lo que hay dentro de él, ejecutar:
+Para borrar también sus volúmenes (dependencias y caché, no los usuarios):
 
 ```bash
 docker compose down -v
 ```
 
-Para ver la salida de un contenedor en ejecución, ejecutar:
+Si se agregan dependencias, se deben instalar en el volumen del contenedor. Para
+el cliente, reemplazar `backend` por `frontend`:
 
 ```bash
-docker logs -f <nombre_del_contenedor>
+docker compose exec backend npm install
+docker compose restart backend
+```
+
+#### Acceso desde otros dispositivos
+
+Los dispositivos deben estar en la misma red. Con `192.168.1.50` como IP de
+ejemplo del equipo:
+
+1. En `.env`, asignar `API_URL=http://192.168.1.50:4000/api/v1` y
+   `DEV_HOST=192.168.1.50`.
+2. En `backend/.env`, agregar `http://192.168.1.50:3000` a `CORS_ORIGINS`.
+3. Ejecutar `docker compose up -d --force-recreate`.
+4. Abrir `http://192.168.1.50:3000` en todos los dispositivos, incluido el
+   equipo. Con `localhost` no se conserva la sesión.
+
+### Versión de producción
+
+Express envía los archivos estáticos del cliente y responde la API desde una
+misma dirección.
+
+```bash
+docker compose -f docker-compose.prod.yaml up --build -d
+```
+
+Con el puerto del ejemplo, abrir `http://localhost:8080`. Desde otro dispositivo
+en la misma red, abrir `http://<IP del equipo>:8080`.
+
+Se debe ejecutar el mismo comando para aplicar cambios en el código o en las
+variables de entorno.
+
+Los usuarios se guardan en un volumen de Docker, separados de los de desarrollo.
+Las sesiones se guardan en memoria, por lo que se cierran al reiniciar el
+contenedor.
+
+Para ver la salida:
+
+```bash
+docker compose -f docker-compose.prod.yaml logs -f
+```
+
+Para detener el contenedor:
+
+```bash
+docker compose -f docker-compose.prod.yaml down
+```
+
+Agregar `-v` a este último comando **borra los usuarios registrados**.
+
+### Versión de GitHub Pages
+
+Se publica automáticamente al hacer push a `develop` o `main`, con el workflow
+`.github/workflows/deploy.yml`. Como GitHub Pages no puede ejecutar el servidor,
+se juega como invitado una carrera en solitario contra el tiempo, sin cuentas ni
+salas.
+
+El workflow asigna `DEPLOY_TARGET=pages`, que agrega el nombre del repositorio a
+las rutas y activa el modo invitado. Para generar esta versión localmente se
+requiere Node.js:
+
+```bash
+cd frontend
+npm ci
+DEPLOY_TARGET=pages npm run build
 ```
 
 ## Metodologia de desarrollo

@@ -1,0 +1,19 @@
+# build the dist
+FROM node:26.7.0 AS frontend
+WORKDIR /build/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+ENV API_URL=/api/v1
+RUN npm run build
+
+# run Express with the dist
+FROM node:26.7.0
+WORKDIR /app
+ENV NODE_ENV=production STATIC_DIR=/app/public
+COPY backend/package*.json ./
+RUN npm ci --omit=dev
+COPY backend/src ./src
+COPY frontend/public/game /frontend/public/game
+COPY --from=frontend /build/frontend/out ./public
+CMD ["node", "src/index.ts"]

@@ -1,0 +1,14 @@
+# Escoja acorde si production o development
+NODE_ENV=development
+# Puertos de la version de desarrollo, escoja unos que esten disponibles
+FRONTEND_PORT=3000
+BACKEND_PORT=4000
+# Direccion del backend, el puerto debe ser el mismo de BACKEND_PORT
+# Para entrar desde otros dispositivos, cambie localhost por la IP de su equipo
+API_URL=http://localhost:4000/api/v1
+# Opcional: IP de su equipo en la red, sin http:// ni puerto
+# Permite abrir la version de desarrollo desde otros dispositivos
+# Ejemplo: DEV_HOST=192.168.1.50
+DEV_HOST=
+# Puerto de la version de produccion, escoja uno que este disponible
+PROD_PORT=8080

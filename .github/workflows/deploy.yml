@@ -40,12 +40,14 @@ jobs:
 
       - name: Export project
         working-directory: frontend
+        env:
+          DEPLOY_TARGET: pages
         run: npm run build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './frontend/out'
+          path: "./frontend/out"
 
       - name: Deploy to GitHub Pages
         id: deployment
