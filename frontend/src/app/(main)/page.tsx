@@ -5,13 +5,26 @@ import ranking from "@/../public/ranking.png";
 import speed from "@/../public/speed.png";
 import styles from "./home.module.css";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export default function Home() {
   return (
     <main className={styles.home}>
       <section className={styles.hero}>
         <h1 className={styles.title}>Hurry to the Top</h1>
-        <video controls className={styles.video}>
-          {/* Video con gameplay real pendiente */}
+        {/* muted and playsInline let it autoplay, also on phones */}
+        <video
+          className={styles.video}
+          src={`${basePath}/videos/trailer.mp4`}
+          poster={`${basePath}/videos/trailer.jpg`}
+          aria-label="Fragmento de una carrera real entre dos jugadores"
+          autoPlay
+          muted
+          loop
+          playsInline
+          controls
+        >
+          Tu navegador no puede reproducir el video.
         </video>
         <Link href="/lobby" className={`button ${styles.heroButton}`}>
           Jugar ahora
