@@ -7,6 +7,12 @@ import {
 } from "../../constantes.js";
 
 /**
+ * Densidad máxima de píxeles del canvas. Muchos celulares tienen 3: dibujar
+ * a 2 casi no se nota y redibuja menos de la mitad de píxeles por cuadro.
+ */
+const DENSIDAD_MAXIMA = 2;
+
+/**
  * Obtiene el contexto 2D del canvas y mantiene su resolución nítida
  * (incluido `devicePixelRatio`) cada vez que cambia el tamaño de la ventana.
  * Después de esto, el resto del render dibuja siempre en coordenadas
@@ -39,7 +45,7 @@ export function prepararCanvas(canvas, senal) {
  * @returns {void}
  */
 function ajustarResolucion(canvas, contexto) {
-  const densidad = window.devicePixelRatio || 1;
+  const densidad = Math.min(window.devicePixelRatio || 1, DENSIDAD_MAXIMA);
   canvas.width = Math.round(canvas.clientWidth * densidad) || ANCHO_MUNDO;
   canvas.height = Math.round(canvas.clientHeight * densidad) || ALTO_VISTA;
   contexto.setTransform(
