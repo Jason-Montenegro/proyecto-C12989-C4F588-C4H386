@@ -176,12 +176,13 @@ export class GameRoom extends Room<{ client: GameClient }> {
     const { x, y } = (data ?? {}) as { x?: unknown; y?: unknown };
     if (typeof x !== "number" || !Number.isFinite(x)) return;
     if (typeof y !== "number" || !Number.isFinite(y)) return;
-    // the rules reject invalid moves
-    aplicarAccion(this.estado, {
+    // the rules reject invalid moves, and only the sender is told why
+    const rechazos = aplicarAccion(this.estado, {
       tipo: ACCIONES.MOVER,
       jugadorId: client.sessionId,
       destino: { x, y },
     });
+    if (rechazos.length > 0) client.send(MENSAJES_SERVIDOR.EVENTOS, rechazos);
   }
 
   private ready(client: GameClient) {
