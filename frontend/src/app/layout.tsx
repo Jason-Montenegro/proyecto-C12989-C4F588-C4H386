@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Press_Start_2P } from "next/font/google";
 import AuthProvider from "@/app/components/AuthProvider";
+import AvisosConexion from "@/app/components/AvisosConexion";
 import { GameRoomProvider } from "@/lib/room";
 import "@/app/styles/common.css";
 
@@ -32,7 +33,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`${display.variable} ${body.variable}`}>
       <body>
         <AuthProvider>
-          <GameRoomProvider>{children}</GameRoomProvider>
+          <GameRoomProvider>
+            {children}
+            <AvisosConexion />
+          </GameRoomProvider>
         </AuthProvider>
       </body>
     </html>

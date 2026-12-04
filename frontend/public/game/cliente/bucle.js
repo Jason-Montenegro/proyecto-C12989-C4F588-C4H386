@@ -1,12 +1,6 @@
-import {
-  EVENTOS_DOM,
-  FASES,
-  MAX_DT_MS,
-  PESTANA_VISIBLE,
-} from "../constantes.js";
+import { EVENTOS_DOM, MAX_DT_MS, PESTANA_VISIBLE } from "../constantes.js";
 import { aplicarAccion } from "../reglas/acciones.js";
 import { actualizarEstado } from "../reglas/actualizar.js";
-import { decidirBots } from "../reglas/bots.js";
 import { procesarEventos } from "../ui/feedback.js";
 import { renderizarHud } from "../ui/hud.js";
 import { renderizarOverlays } from "../ui/overlays.js";
@@ -98,7 +92,7 @@ function pausarAlOcultar(reloj, cuadro, senal) {
 function ejecutarCuadro(partida, dtMs) {
   const { estado } = partida;
   const eventos = partida.enSala
-    ? avanzarEnSala(partida)
+    ? avanzarEnSala(partida, dtMs)
     : avanzarEnSolitario(partida, dtMs);
   dibujarEstado(partida.contexto, estado);
   renderizarHud(partida.hud, estado);
@@ -107,7 +101,8 @@ function ejecutarCuadro(partida, dtMs) {
 }
 
 /**
- * Paso de una carrera en solitario: todo se simula en este dispositivo.
+ * Paso de una carrera en solitario: todo se simula en este dispositivo y
+ * el jugador corre contra el tiempo.
  * @param {Partida} partida Partida en curso.
  * @param {number} dtMs Tiempo desde el cuadro anterior, ya acotado.
  * @returns {EventoJuego[]} Eventos del paso.
@@ -115,7 +110,6 @@ function ejecutarCuadro(partida, dtMs) {
 function avanzarEnSolitario({ estado, cola }, dtMs) {
   return [
     ...aplicarAcciones(estado, cola.vaciar()),
-    ...aplicarAcciones(estado, obtenerAccionesBots(estado)),
     ...actualizarEstado(estado, dtMs),
   ];
 }
@@ -128,13 +122,4 @@ function avanzarEnSolitario({ estado, cola }, dtMs) {
  */
 function aplicarAcciones(estado, acciones) {
   return acciones.flatMap((accion) => aplicarAccion(estado, accion));
-}
-
-/**
- * Pide sus acciones a los bots, solo durante la carrera.
- * @param {EstadoJuego} estado Estado de la partida.
- * @returns {Accion[]} Acciones de los bots.
- */
-function obtenerAccionesBots(estado) {
-  return estado.fase === FASES.EN_CARRERA ? decidirBots(estado) : [];
 }

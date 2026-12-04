@@ -4,10 +4,11 @@
   align-items: start;
 }
 
+/* the clip is cropped to the track and HUD, so it is almost square */
 .video {
   justify-self: center;
-  width: min(100%, 22rem);
-  aspect-ratio: 9 / 16;
+  width: min(100%, 34rem);
+  aspect-ratio: 784 / 816;
   border: 3px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-bg);
@@ -36,8 +37,26 @@
   --extra-color: var(--color-danger);
 }
 
+/* text on the left, video on the right across both rows */
 @media (width >= 64rem) {
   .layout {
-    grid-template-columns: 1fr minmax(16rem, 20rem) 1fr;
+    grid-template-columns: 1fr minmax(24rem, 34rem);
+    grid-template-areas:
+      "texto video"
+      "extras video";
+  }
+
+  .layout > article {
+    grid-area: texto;
+  }
+
+  .layout > aside {
+    grid-area: extras;
+  }
+
+  .video {
+    grid-area: video;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
   }
 }

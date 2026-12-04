@@ -6,7 +6,7 @@
 
 **Todo lo que hay en la pista, qué te hace y cómo aprovecharlo.**
 
-🏁 1 circuito · 📏 8 100 u de largo · 🧱 39 obstáculos · ✨ 12 zonas · 🤖 3 rivales
+🏁 1 circuito · 📏 8 100 u de largo · 🧱 39 obstáculos · ✨ 12 zonas · 👥 2 a 10 jugadores
 
 [Cómo se juega](#-cómo-se-juega) ·
 [Leyenda](#-leyenda) ·

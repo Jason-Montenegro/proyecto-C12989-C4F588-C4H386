@@ -22,9 +22,9 @@ import { limitar } from "./geometria.js";
 /** @typedef {import("../tipos.js").Vector2} Vector2 */
 
 /**
- * Aplica una acción de un jugador, de un bot o de la interfaz.
+ * Aplica una acción de un jugador o de la interfaz.
  * Es la única puerta para que algo externo cambie el estado; valida antes
- * de aplicar, como lo hará el servidor en la entrega 06.
+ * de aplicar, igual en este dispositivo que en el servidor.
  * @param {EstadoJuego} estado Estado de la partida (se modifica).
  * @param {Accion} accion Acción a aplicar.
  * @returns {EventoJuego[]} Eventos producidos por la acción.
