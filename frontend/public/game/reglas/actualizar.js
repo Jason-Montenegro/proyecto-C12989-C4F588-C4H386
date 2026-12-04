@@ -24,8 +24,10 @@ import { actualizarProgreso, revisarMeta } from "./puntaje.js";
  * @returns {EventoJuego[]} Eventos ocurridos durante el paso.
  */
 export function actualizarEstado(estado, dtMs) {
+  // el paso en que termina la cuenta regresiva solo da la salida
+  const yaCorrian = estado.fase === FASES.EN_CARRERA;
   const eventos = actualizarFases(estado, dtMs);
-  if (estado.fase !== FASES.EN_CARRERA) {
+  if (!yaCorrian || estado.fase !== FASES.EN_CARRERA) {
     return eventos;
   }
   moverObstaculos(estado.mapa.obstaculos, estado.tiempoMs);

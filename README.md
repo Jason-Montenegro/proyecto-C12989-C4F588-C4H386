@@ -126,7 +126,7 @@ Disponible en las versiones de desarrollo y producción, que tienen servidor.
    desconectan. Solo el anfitrión ve _Empezar carrera_, que se habilita con al
    menos 2 jugadores conectados. Cualquiera puede salir; si sale el anfitrión,
    la sala se cierra para todos.
-5. **Carrera.** Clic izquierdo o toque sobre la pista para moverse. El panel
+5. **Carrera.** Empieza con una cuenta regresiva de 3 segundos. Clic izquierdo o toque sobre la pista para moverse. El panel
    muestra el tiempo, las muertes, la penalización, el efecto activo, la
    posición, el progreso y la tabla de posiciones en tiempo real. El servidor
    simula la carrera y valida cada movimiento. Termina cuando todos los

@@ -1,4 +1,5 @@
 import {
+  CUENTA_REGRESIVA_MS,
   ESTADOS_JUGADOR,
   EVENTOS,
   FASES,
@@ -9,15 +10,13 @@ import {
 /** @typedef {import("../tipos.js").EventoJuego} EventoJuego */
 
 /*
- * STUB PROVISIONAL (dueño: flujo de carrera e interfaz).
- * Cubre lo mínimo para jugar una carrera completa:
- * - "iniciar" salta directo a "enCarrera", sin cuenta regresiva;
- * - el reloj de carrera avanza;
+ * Ciclo de una carrera:
+ * - "iniciar" abre una cuenta regresiva de CUENTA_REGRESIVA_MS, con un
+ *   evento "cuenta" por segundo y el evento "inicio" al terminarla;
+ * - durante "enCarrera" el reloj avanza;
  * - la carrera termina cuando todos los jugadores conectados cruzan la meta
  *   o se cumple TIEMPO_LIMITE_MS, y entonces fija ganadorId y emite
  *   "victoria".
- * Pendiente: cuenta regresiva con evento "cuenta" por segundo y evento
- * "inicio" al terminarla.
  */
 
 /**
@@ -30,8 +29,9 @@ export function iniciarCarrera(estado) {
   if (estado.fase !== FASES.ESPERANDO) {
     return [];
   }
-  estado.fase = FASES.EN_CARRERA;
-  return [{ tipo: EVENTOS.INICIO }];
+  estado.fase = FASES.CUENTA_REGRESIVA;
+  estado.cuentaMs = CUENTA_REGRESIVA_MS;
+  return [contarSegundo(estado.cuentaMs)];
 }
 
 /**
@@ -42,11 +42,46 @@ export function iniciarCarrera(estado) {
  * @returns {EventoJuego[]} Eventos de fase ("cuenta", "inicio", "victoria").
  */
 export function actualizarFases(estado, dtMs) {
+  if (estado.fase === FASES.CUENTA_REGRESIVA) {
+    return avanzarCuenta(estado, dtMs);
+  }
   if (estado.fase !== FASES.EN_CARRERA) {
     return [];
   }
   estado.tiempoMs += dtMs;
   return carreraTerminada(estado) ? terminarCarrera(estado) : [];
+}
+
+/**
+ * Descuenta la cuenta regresiva. Mientras dura, nadie se mueve, ni el reloj
+ * ni la cámara avanzan: así todos llegan a ver la pista antes de la salida,
+ * también desde un celular que tarda en cargar la página.
+ * @param {EstadoJuego} estado Estado de la partida (se modifica).
+ * @param {number} dtMs Tiempo del paso.
+ * @returns {EventoJuego[]} "cuenta" al cambiar de segundo, "inicio" al final.
+ */
+function avanzarCuenta(estado, dtMs) {
+  const antes = Math.ceil(estado.cuentaMs / 1000);
+  estado.cuentaMs = Math.max(0, estado.cuentaMs - dtMs);
+  if (estado.cuentaMs === 0) {
+    estado.fase = FASES.EN_CARRERA;
+    return [{ tipo: EVENTOS.INICIO }];
+  }
+  return Math.ceil(estado.cuentaMs / 1000) < antes
+    ? [contarSegundo(estado.cuentaMs)]
+    : [];
+}
+
+/**
+ * Evento "cuenta" con los segundos que faltan.
+ * @param {number} cuentaMs Ms que faltan de la cuenta regresiva.
+ * @returns {EventoJuego} Evento "cuenta".
+ */
+function contarSegundo(cuentaMs) {
+  return {
+    tipo: EVENTOS.CUENTA,
+    datos: { segundos: Math.ceil(cuentaMs / 1000) },
+  };
 }
 
 /**

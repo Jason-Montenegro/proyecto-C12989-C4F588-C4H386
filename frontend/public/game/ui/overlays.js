@@ -1,6 +1,6 @@
 import { FASES, TEXTOS } from "../constantes.js";
 import { obtenerClasificacion } from "../reglas/puntaje.js";
-import { describirTiempo, formatearTiempo } from "./formato.js";
+import { describirTiempo, escribir, formatearTiempo } from "./formato.js";
 import { crearFilaTabla } from "./hud.js";
 import { registrarMejorTiempo } from "./marcas.js";
 
@@ -10,8 +10,8 @@ import { registrarMejorTiempo } from "./marcas.js";
 /*
  * Oculta el overlay de inicio cuando la partida sale de "esperando" y abre
  * el diálogo final cuando la carrera termina. Los botones del diálogo los
- * pone React (`AccionesResultados`), porque dependen de la sala.
- * Pendiente: overlay de la cuenta regresiva.
+ * pone React (`AccionesResultados`), porque dependen de la sala. Durante la
+ * cuenta regresiva muestra los segundos que faltan.
  */
 
 /**
@@ -22,7 +22,24 @@ import { registrarMejorTiempo } from "./marcas.js";
  */
 export function renderizarOverlays(elementos, estado) {
   elementos.overlayInicio.hidden = estado.fase !== FASES.ESPERANDO;
+  actualizarCuenta(elementos.overlayCuenta, estado);
   actualizarDialogoFinal(elementos, estado);
+}
+
+/**
+ * Muestra sobre la pista los segundos que faltan para la salida.
+ * @param {HTMLElement} overlay Overlay de la cuenta regresiva.
+ * @param {EstadoJuego} estado Estado de la partida.
+ * @returns {void}
+ */
+function actualizarCuenta(overlay, estado) {
+  const enCuenta = estado.fase === FASES.CUENTA_REGRESIVA;
+  if (overlay.hidden === enCuenta) {
+    overlay.hidden = !enCuenta;
+  }
+  if (enCuenta) {
+    escribir(overlay, String(Math.ceil(estado.cuentaMs / 1000)));
+  }
 }
 
 /**
