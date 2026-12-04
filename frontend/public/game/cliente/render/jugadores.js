@@ -1,4 +1,4 @@
-import { RADIO_JUGADOR } from "../../constantes.js";
+import { CANVAS, ESTADOS_JUGADOR, RADIO_JUGADOR } from "../../constantes.js";
 import { alturaAPantalla } from "../coordenadas.js";
 import { dibujarAvatar } from "./avatar.js";
 import {
@@ -44,7 +44,7 @@ export function dibujarJugadores(contexto, estado, paleta) {
  * @returns {void}
  */
 function dibujarJugador(contexto, jugador, estado, paleta) {
-  if (jugador.estado === "muerto") {
+  if (jugador.estado === ESTADOS_JUGADOR.MUERTO) {
     dibujarFantasmaReaparicion(contexto, jugador, paleta);
     return;
   }
@@ -76,7 +76,7 @@ function dibujarJugador(contexto, jugador, estado, paleta) {
  * @returns {number} Opacidad entre 0 y 1.
  */
 function calcularOpacidad(jugador) {
-  if (jugador.estado === "terminado") {
+  if (jugador.estado === ESTADOS_JUGADOR.TERMINADO) {
     return OPACIDAD_TERMINADO;
   }
   const apagado = Math.floor(jugador.aturdidoMs / PARPADEO_ATURDIDO_MS) % 2;
@@ -93,8 +93,8 @@ function calcularOpacidad(jugador) {
  */
 function dibujarNombre(contexto, nombre, centro, paleta) {
   const y = centro.y - RADIO_JUGADOR - SEPARACION_NOMBRE;
-  contexto.font = "bold 13px system-ui, sans-serif";
-  contexto.textAlign = "center";
+  contexto.font = CANVAS.FUENTE_NOMBRE;
+  contexto.textAlign = CANVAS.CENTRADO;
   contexto.lineWidth = 3;
   contexto.strokeStyle = paleta.fondo;
   contexto.strokeText(nombre, centro.x, y);

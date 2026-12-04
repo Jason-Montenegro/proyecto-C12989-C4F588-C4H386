@@ -7,6 +7,4 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 8081
-
 CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]

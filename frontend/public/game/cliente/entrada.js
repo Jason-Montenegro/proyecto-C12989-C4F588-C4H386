@@ -1,4 +1,9 @@
-import { ALTO_VISTA, ANCHO_MUNDO } from "../constantes.js";
+import {
+  ACCIONES,
+  ALTO_VISTA,
+  ANCHO_MUNDO,
+  EVENTOS_DOM,
+} from "../constantes.js";
 import { pantallaAMundo } from "./coordenadas.js";
 
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
@@ -17,14 +22,14 @@ const BOTON_PRINCIPAL = 0;
  * @returns {void}
  */
 export function registrarEntrada(canvas, obtenerEstado, despachar) {
-  canvas.addEventListener("pointerdown", (evento) => {
+  canvas.addEventListener(EVENTOS_DOM.PUNTERO, (evento) => {
     if (evento.button !== BOTON_PRINCIPAL) {
       return;
     }
     evento.preventDefault();
     const estado = obtenerEstado();
     despachar({
-      tipo: "mover",
+      tipo: ACCIONES.MOVER,
       jugadorId: estado.jugadorLocalId,
       destino: pantallaAMundo(leerPuntoLogico(canvas, evento), estado.camara),
     });

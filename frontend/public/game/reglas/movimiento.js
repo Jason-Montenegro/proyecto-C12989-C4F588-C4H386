@@ -1,4 +1,5 @@
 import {
+  EJES,
   MULTIPLICADOR_ATURDIDO,
   MULTIPLICADOR_IMPULSO,
   MULTIPLICADOR_LENTO,
@@ -77,7 +78,7 @@ function ubicarObstaculo(obstaculo, tiempoMs) {
   }
   const fase = (2 * Math.PI * tiempoMs) / movimiento.periodoMs;
   const desfase = movimiento.amplitud * Math.sin(fase);
-  if (movimiento.eje === "x") {
+  if (movimiento.eje === EJES.HORIZONTAL) {
     obstaculo.x = origen.x + desfase;
   } else {
     obstaculo.y = origen.y + desfase;

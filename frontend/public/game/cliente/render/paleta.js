@@ -1,3 +1,5 @@
+import { COLORES_RESPALDO, VARIABLES_CSS } from "../../constantes.js";
+
 /**
  * Colores del render. Se leen de las variables CSS de la pista para que el
  * canvas use la misma paleta que el resto del sitio.
@@ -47,16 +49,19 @@ function leerPaleta(estilos) {
   const leer = (variable, respaldo) =>
     estilos.getPropertyValue(variable).trim() || respaldo;
   return {
-    asfalto: leer("--track-asphalt", "#2b2b40"),
-    asfaltoOscuro: leer("--track-asphalt-dark", "#1f1f30"),
-    linea: leer("--track-line", "rgb(244 244 248 / 35%)"),
-    bordilloA: leer("--track-curb-a", "#ff7088"),
-    bordilloB: leer("--track-curb-b", "#f4f4f8"),
-    primario: leer("--color-primary", "#ffc233"),
-    acento: leer("--color-accent", "#3ddc84"),
-    peligro: leer("--color-danger", "#ff7088"),
-    texto: leer("--color-text", "#f4f4f8"),
-    fondo: leer("--color-bg", "#12122b"),
-    borde: leer("--color-border-strong", "#7575b3"),
+    asfalto: leer(VARIABLES_CSS.ASFALTO, COLORES_RESPALDO.ASFALTO),
+    asfaltoOscuro: leer(
+      VARIABLES_CSS.ASFALTO_OSCURO,
+      COLORES_RESPALDO.ASFALTO_OSCURO,
+    ),
+    linea: leer(VARIABLES_CSS.LINEA, COLORES_RESPALDO.LINEA),
+    bordilloA: leer(VARIABLES_CSS.BORDILLO_A, COLORES_RESPALDO.BORDILLO_A),
+    bordilloB: leer(VARIABLES_CSS.BORDILLO_B, COLORES_RESPALDO.BORDILLO_B),
+    primario: leer(VARIABLES_CSS.PRIMARIO, COLORES_RESPALDO.PRIMARIO),
+    acento: leer(VARIABLES_CSS.ACENTO, COLORES_RESPALDO.ACENTO),
+    peligro: leer(VARIABLES_CSS.PELIGRO, COLORES_RESPALDO.PELIGRO),
+    texto: leer(VARIABLES_CSS.TEXTO, COLORES_RESPALDO.TEXTO),
+    fondo: leer(VARIABLES_CSS.FONDO, COLORES_RESPALDO.FONDO),
+    borde: leer(VARIABLES_CSS.BORDE, COLORES_RESPALDO.BORDE),
   };
 }

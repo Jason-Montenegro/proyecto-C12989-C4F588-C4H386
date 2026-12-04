@@ -1,0 +1,88 @@
+.dialog {
+  text-align: center;
+}
+
+.codeLabel {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.code {
+  margin: var(--space-2) 0;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  letter-spacing: 0.3em;
+  text-shadow: 3px 3px 0 var(--color-primary-shadow);
+}
+
+.hint {
+  margin-block: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.subtitle {
+  margin-block: var(--space-4) var(--space-2);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.players {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.players li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.players li[data-online="false"] {
+  opacity: 0.6;
+}
+
+.name {
+  margin-inline-end: auto;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tag,
+.offline {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+}
+
+.tag {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.offline {
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

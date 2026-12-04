@@ -2,6 +2,7 @@ import {
   ALTO_VISTA,
   ANCHO_MUNDO,
   ATURDIMIENTO_MS,
+  COLORES,
   RADIO_JUGADOR,
 } from "../../constantes.js";
 import { alturaAPantalla } from "../coordenadas.js";
@@ -16,7 +17,6 @@ const PARPADEO_MS = 100;
 const OPACIDAD_FANTASMA = 0.55;
 const COPIAS_ESTELA = 3;
 const SEPARACION_ESTELA = 12;
-const TINTE_LENTO = "rgb(107 74 43 / 55%)";
 const TAMANO_CRUZ = 8;
 
 /** Cuántos ms tarda el anillo de aturdimiento en avanzar una unidad. */
@@ -123,7 +123,7 @@ export function dibujarAturdimiento(contexto, centro, aturdidoMs, paleta) {
  * @returns {void}
  */
 export function dibujarTinteLento(contexto, centro) {
-  contexto.fillStyle = TINTE_LENTO;
+  contexto.fillStyle = COLORES.TINTE_LENTO;
   contexto.beginPath();
   contexto.arc(centro.x, centro.y, RADIO_JUGADOR, 0, 2 * Math.PI);
   contexto.fill();

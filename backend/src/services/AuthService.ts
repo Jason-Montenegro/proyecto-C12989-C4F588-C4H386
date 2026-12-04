@@ -1,8 +1,8 @@
 import UserModel, { type User } from "../models/User.ts";
-import SessionToken, { type SessionUser } from "../models/SessionToken.ts";
 import type Username from "../models/Username.ts";
 import type Email from "../models/Email.ts";
 import type Password from "../models/Password.ts";
+import { type SessionUser } from "../models/SessionToken.ts";
 
 // error with an HTTP status the controller can send as is
 export class AuthError extends Error {
@@ -65,19 +65,11 @@ const AuthService = {
     return toSessionUser(user);
   },
 
-  createToken: (user: SessionUser): string => SessionToken.create(user.username),
-
-  getSession: async (token: string | undefined): Promise<SessionUser> => {
-    const payload = token ? SessionToken.verify(token) : null;
-    if (!payload) throw notLoggedIn();
-
-    const user = await UserModel.findByUsername(payload.username);
+  getSession: async (user: SessionUser | undefined): Promise<SessionUser> => {
     if (!user) throw notLoggedIn();
-    return toSessionUser(user);
-  },
-
-  logout: (token: string | undefined): void => {
-    if (token) SessionToken.revoke(token);
+    const foundUser = await UserModel.findByUsername(user.username);
+    if (!foundUser) throw notLoggedIn();
+    return toSessionUser(foundUser);
   },
 };
 

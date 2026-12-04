@@ -1,4 +1,13 @@
-import { ALTO_VISTA, ANCHO_MUNDO, RADIO_JUGADOR } from "../constantes.js";
+import {
+  ACCIONES,
+  ALTO_VISTA,
+  ANCHO_MUNDO,
+  ESTADOS_JUGADOR,
+  EVENTOS,
+  FASES,
+  MOTIVOS_RECHAZO,
+  RADIO_JUGADOR,
+} from "../constantes.js";
 import { crearEstadoInicial } from "../estado.js";
 import { iniciarCarrera } from "./fases.js";
 import { limitar } from "./geometria.js";
@@ -13,20 +22,20 @@ import { limitar } from "./geometria.js";
 /** @typedef {import("../tipos.js").Vector2} Vector2 */
 
 /**
- * Aplica una acción de un jugador, de un bot o de la interfaz.
+ * Aplica una acción de un jugador o de la interfaz.
  * Es la única puerta para que algo externo cambie el estado; valida antes
- * de aplicar, como lo hará el servidor en la entrega 06.
+ * de aplicar, igual en este dispositivo que en el servidor.
  * @param {EstadoJuego} estado Estado de la partida (se modifica).
  * @param {Accion} accion Acción a aplicar.
  * @returns {EventoJuego[]} Eventos producidos por la acción.
  */
 export function aplicarAccion(estado, accion) {
   switch (accion.tipo) {
-    case "mover":
+    case ACCIONES.MOVER:
       return asignarDestino(estado, accion.jugadorId, accion.destino);
-    case "iniciar":
+    case ACCIONES.INICIAR:
       return iniciarCarrera(estado);
-    case "reiniciar":
+    case ACCIONES.REINICIAR:
       return reiniciarPartida(estado);
     default:
       return [];
@@ -43,7 +52,7 @@ export function aplicarAccion(estado, accion) {
 function asignarDestino(estado, jugadorId, destino) {
   const jugador = estado.jugadores.find((actual) => actual.id === jugadorId);
   if (!jugador) {
-    return [rechazar(jugadorId, "jugadorInexistente")];
+    return [rechazar(jugadorId, MOTIVOS_RECHAZO.JUGADOR_INEXISTENTE)];
   }
   const motivo = validarMovimiento(estado, jugador, destino);
   if (motivo) {
@@ -64,16 +73,18 @@ function asignarDestino(estado, jugadorId, destino) {
  * @returns {MotivoAccionInvalida|null} Motivo del rechazo, o `null` si es válido.
  */
 function validarMovimiento(estado, jugador, destino) {
-  if (estado.fase !== "enCarrera") {
-    return "fueraDeFase";
+  if (estado.fase !== FASES.EN_CARRERA) {
+    return MOTIVOS_RECHAZO.FUERA_DE_FASE;
   }
-  if (jugador.estado === "muerto") {
-    return "jugadorMuerto";
+  if (jugador.estado === ESTADOS_JUGADOR.MUERTO) {
+    return MOTIVOS_RECHAZO.JUGADOR_MUERTO;
   }
-  if (jugador.estado === "terminado") {
-    return "yaTermino";
+  if (jugador.estado === ESTADOS_JUGADOR.TERMINADO) {
+    return MOTIVOS_RECHAZO.YA_TERMINO;
   }
-  return estaEnVista(destino, estado.camara) ? null : "fueraDePista";
+  return estaEnVista(destino, estado.camara)
+    ? null
+    : MOTIVOS_RECHAZO.FUERA_DE_PISTA;
 }
 
 /**
@@ -98,7 +109,7 @@ function estaEnVista(punto, camara) {
  * @returns {EventoJuego} Evento "accionInvalida".
  */
 function rechazar(jugadorId, motivo) {
-  return { tipo: "accionInvalida", jugadorId, datos: { motivo } };
+  return { tipo: EVENTOS.ACCION_INVALIDA, jugadorId, datos: { motivo } };
 }
 
 /**

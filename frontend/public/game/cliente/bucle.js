@@ -1,11 +1,11 @@
-import { MAX_DT_MS } from "../constantes.js";
+import { EVENTOS_DOM, MAX_DT_MS, PESTANA_VISIBLE } from "../constantes.js";
 import { aplicarAccion } from "../reglas/acciones.js";
 import { actualizarEstado } from "../reglas/actualizar.js";
-import { decidirBots } from "../reglas/bots.js";
 import { procesarEventos } from "../ui/feedback.js";
 import { renderizarHud } from "../ui/hud.js";
 import { renderizarOverlays } from "../ui/overlays.js";
 import { dibujarEstado } from "./render/canvas.js";
+import { avanzarEnSala } from "./sala.js";
 
 /** @typedef {import("../tipos.js").Accion} Accion */
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
@@ -17,6 +17,8 @@ import { dibujarEstado } from "./render/canvas.js";
  * Todo lo que necesita el bucle para correr una partida.
  * @typedef {object} Partida
  * @property {EstadoJuego} estado Única fuente de verdad.
+ * @property {boolean} enSala `true` si el estado lo decide el servidor.
+ * @property {EventoJuego[]} eventosSala Eventos del servidor por procesar.
  * @property {HTMLCanvasElement} canvas
  * @property {CanvasRenderingContext2D} contexto
  * @property {ElementosHud} hud
@@ -69,10 +71,10 @@ export function iniciarBucle(partida, alTerminar) {
  */
 function pausarAlOcultar(reloj, cuadro, senal) {
   document.addEventListener(
-    "visibilitychange",
+    EVENTOS_DOM.VISIBILIDAD,
     () => {
       cancelAnimationFrame(reloj.solicitud);
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === PESTANA_VISIBLE) {
         reloj.anterior = performance.now();
         reloj.solicitud = requestAnimationFrame(cuadro);
       }
@@ -89,15 +91,27 @@ function pausarAlOcultar(reloj, cuadro, senal) {
  */
 function ejecutarCuadro(partida, dtMs) {
   const { estado } = partida;
-  const eventos = [
-    ...aplicarAcciones(estado, partida.cola.vaciar()),
-    ...aplicarAcciones(estado, obtenerAccionesBots(estado)),
-    ...actualizarEstado(estado, dtMs),
-  ];
+  const eventos = partida.enSala
+    ? avanzarEnSala(partida, dtMs)
+    : avanzarEnSolitario(partida, dtMs);
   dibujarEstado(partida.contexto, estado);
   renderizarHud(partida.hud, estado);
   renderizarOverlays(partida.hud, estado);
   procesarEventos(eventos, estado);
+}
+
+/**
+ * Paso de una carrera en solitario: todo se simula en este dispositivo y
+ * el jugador corre contra el tiempo.
+ * @param {Partida} partida Partida en curso.
+ * @param {number} dtMs Tiempo desde el cuadro anterior, ya acotado.
+ * @returns {EventoJuego[]} Eventos del paso.
+ */
+function avanzarEnSolitario({ estado, cola }, dtMs) {
+  return [
+    ...aplicarAcciones(estado, cola.vaciar()),
+    ...actualizarEstado(estado, dtMs),
+  ];
 }
 
 /**
@@ -108,13 +122,4 @@ function ejecutarCuadro(partida, dtMs) {
  */
 function aplicarAcciones(estado, acciones) {
   return acciones.flatMap((accion) => aplicarAccion(estado, accion));
-}
-
-/**
- * Pide sus acciones a los bots, solo durante la carrera.
- * @param {EstadoJuego} estado Estado de la partida.
- * @returns {Accion[]} Acciones de los bots.
- */
-function obtenerAccionesBots(estado) {
-  return estado.fase === "enCarrera" ? decidirBots(estado) : [];
 }

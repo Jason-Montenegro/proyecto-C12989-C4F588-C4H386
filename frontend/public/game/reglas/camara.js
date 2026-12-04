@@ -1,4 +1,9 @@
-import { ALTO_VISTA, ZONA_LIDER } from "../constantes.js";
+import {
+  ALTO_VISTA,
+  CAUSAS_MUERTE,
+  ESTADOS_JUGADOR,
+  ZONA_LIDER,
+} from "../constantes.js";
 import { matarJugador } from "./muerte.js";
 
 /** @typedef {import("../tipos.js").EstadoJuego} EstadoJuego */
@@ -30,7 +35,7 @@ export function avanzarCamara(estado, dtMs) {
  */
 function alturaDelLider(jugadores) {
   return jugadores
-    .filter((jugador) => jugador.estado === "corriendo")
+    .filter((jugador) => jugador.estado === ESTADOS_JUGADOR.CORRIENDO)
     .reduce((maxima, jugador) => Math.max(maxima, jugador.y), -Infinity);
 }
 
@@ -51,8 +56,11 @@ function alturaMaxima(mapa) {
  * @returns {EventoJuego[]} Evento "muerte" con causa "borde".
  */
 export function revisarBordeInferior(estado, jugador) {
-  if (jugador.estado !== "corriendo" || jugador.y >= estado.camara.y) {
+  if (
+    jugador.estado !== ESTADOS_JUGADOR.CORRIENDO ||
+    jugador.y >= estado.camara.y
+  ) {
     return [];
   }
-  return [matarJugador(jugador, "borde")];
+  return [matarJugador(jugador, CAUSAS_MUERTE.BORDE)];
 }

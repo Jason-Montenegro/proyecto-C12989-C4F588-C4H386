@@ -9,7 +9,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - 8081:8081
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
+    environment:
+      PORT: "${FRONTEND_PORT}"
     env_file:
       - .env
     volumes:
@@ -25,13 +27,14 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - 8082:8082
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
+    environment:
+      PORT: "${BACKEND_PORT}"
     env_file:
       - ./backend/.env
-    environment:
-      - PORT=8082
     volumes:
       - ./backend:/app
+      - ./frontend/public/game:/frontend/public/game:ro
       - httt-backend-node-modules:/app/node_modules
 
 volumes:

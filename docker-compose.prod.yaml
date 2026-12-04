@@ -1,0 +1,19 @@
+name: hurry-to-the-top-prod
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    ports:
+      - "${PROD_PORT}:${PROD_PORT}"
+    env_file:
+      - ./backend/.env.production
+    environment:
+      PORT: "${PROD_PORT}"
+    volumes:
+      - prod-db:/app/db
+    restart: unless-stopped
+
+volumes:
+  prod-db:

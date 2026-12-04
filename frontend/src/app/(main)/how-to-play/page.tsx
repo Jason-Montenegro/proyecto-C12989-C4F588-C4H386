@@ -1,5 +1,7 @@
 import styles from "./how-to-play.module.css";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export default function HowToPlayPage() {
   return (
     <main className={styles.layout}>
@@ -23,8 +25,17 @@ export default function HowToPlayPage() {
         </p>
       </article>
 
-      <video controls className={styles.video}>
-        {/* Video explicativo con gameplay real pendiente */}
+      <video
+        className={styles.video}
+        src={`${basePath}/videos/como-jugar.mp4`}
+        poster={`${basePath}/videos/como-jugar.jpg`}
+        aria-label="Carrera completa: cuenta regresiva, obstáculos, meta y resultados"
+        preload="metadata"
+        muted
+        playsInline
+        controls
+      >
+        Tu navegador no puede reproducir el video.
       </video>
 
       <aside className="card">

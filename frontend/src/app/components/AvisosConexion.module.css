@@ -1,0 +1,18 @@
+/* the browser centers popovers, this one goes at the top of the page */
+.notice {
+  position: fixed;
+  inset: var(--space-4) var(--space-4) auto;
+  z-index: 100;
+  width: auto;
+  max-width: 40rem;
+  margin-inline: auto;
+  box-shadow: var(--shadow-card);
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice p {
+  margin: 0;
+}

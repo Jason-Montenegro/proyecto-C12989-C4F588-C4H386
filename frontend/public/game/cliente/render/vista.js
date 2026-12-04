@@ -1,4 +1,16 @@
-import { ALTO_VISTA, ANCHO_MUNDO } from "../../constantes.js";
+import {
+  ALTO_VISTA,
+  ANCHO_MUNDO,
+  CANVAS,
+  ERRORES,
+  EVENTOS_DOM,
+} from "../../constantes.js";
+
+/**
+ * Densidad máxima de píxeles del canvas. Muchos celulares tienen 3: dibujar
+ * a 2 casi no se nota y redibuja menos de la mitad de píxeles por cuadro.
+ */
+const DENSIDAD_MAXIMA = 2;
 
 /**
  * Obtiene el contexto 2D del canvas y mantiene su resolución nítida
@@ -10,14 +22,18 @@ import { ALTO_VISTA, ANCHO_MUNDO } from "../../constantes.js";
  * @returns {CanvasRenderingContext2D} Contexto listo para dibujar.
  */
 export function prepararCanvas(canvas, senal) {
-  const contexto = canvas.getContext("2d");
+  const contexto = canvas.getContext(CANVAS.CONTEXTO);
   if (!contexto) {
-    throw new Error("El navegador no permite dibujar en el canvas.");
+    throw new Error(ERRORES.SIN_CANVAS);
   }
   ajustarResolucion(canvas, contexto);
-  window.addEventListener("resize", () => ajustarResolucion(canvas, contexto), {
-    signal: senal,
-  });
+  window.addEventListener(
+    EVENTOS_DOM.REDIMENSION,
+    () => ajustarResolucion(canvas, contexto),
+    {
+      signal: senal,
+    },
+  );
   return contexto;
 }
 
@@ -29,7 +45,7 @@ export function prepararCanvas(canvas, senal) {
  * @returns {void}
  */
 function ajustarResolucion(canvas, contexto) {
-  const densidad = window.devicePixelRatio || 1;
+  const densidad = Math.min(window.devicePixelRatio || 1, DENSIDAD_MAXIMA);
   canvas.width = Math.round(canvas.clientWidth * densidad) || ANCHO_MUNDO;
   canvas.height = Math.round(canvas.clientHeight * densidad) || ALTO_VISTA;
   contexto.setTransform(
